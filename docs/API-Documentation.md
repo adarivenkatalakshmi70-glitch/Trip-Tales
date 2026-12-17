@@ -1,18 +1,12 @@
-# Trip Tales API: Authentication and Packages (W2)
+# Trip Tales - Login and Package APIs (W2)
 
-**Status:** Draft v0.1, 17 December 2026. Not yet agreed by the team.
+This is my first draft of the APIs for W2. Please go through it and tell me if anything should change, especially the points at the end.
 
-## 1. Basics
+## Common things
 
-- Base URL for local development: `http://localhost:8000`
-- Requests and responses are JSON. Send `Content-Type: application/json` with a request body.
-- URLs have **no trailing slash**: `/api/packages`, not `/api/packages/`.
-- Field names use `snake_case`.
-- CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`.
+While developing, the backend runs at `http://localhost:8000`, and React (at `http://localhost:5173` or `http://127.0.0.1:5173`) is allowed to call it. We send and receive JSON (`Content-Type: application/json`). Don't put a slash at the end of a URL, so it is `/api/packages` and not `/api/packages/`.
 
-## 2. Response format
-
-Success:
+When a request works, the reply looks like this:
 
 ```json
 {
@@ -22,7 +16,7 @@ Success:
 }
 ```
 
-Error:
+When it fails:
 
 ```json
 {
@@ -34,86 +28,52 @@ Error:
 }
 ```
 
-`errors` lists messages by field name. It is `{}` when the error is not about a particular field.
+`errors` tells which field is wrong. If the problem isn't with a field, it is just `{}`.
 
-| Status | Meaning |
-|---|---|
-| 200 | Success (read, update, delete, login) |
-| 201 | Created (register, add package) |
-| 400 | Missing or invalid input |
-| 401 | Not logged in, invalid token, or wrong email or password |
-| 403 | Logged in, but not an admin |
-| 404 | Not found |
-| 405 | Method not allowed |
-| 500 | Server error |
+Status codes we use:
 
-Check the status code first. A server error (500) or a wrong URL may return a body that is not JSON.
+- 200 - it worked
+- 201 - something new was created
+- 400 - some input is missing or wrong
+- 401 - not logged in, bad token, or wrong email/password
+- 403 - logged in, but only admin can do this
+- 404 - not found
+- 405 - wrong method for that URL
+- 500 - server error
 
-## 3. Authentication
+Check the status code first, because a server error or a wrong URL may not return JSON.
 
-Register and login return a token. Send it with every protected request:
+## Login token
+
+After register or login you get a token. Send it in the header for anything that needs login:
 
 ```
 Authorization: Token <token>
 ```
 
-- The word is `Token`, not `Bearer`.
-- `role` is either `user` (traveler) or `admin`.
-- An invalid token gets a 401 on **any** endpoint, including public ones. The frontend should then delete the token and ask the user to log in again.
-- To log out, the frontend deletes its stored token. There is no logout endpoint.
+Note that it is `Token`, not `Bearer`. If the token is wrong, you get 401 even on pages that don't need login, so delete it and ask the user to log in again. For logout, the frontend just deletes the token.
 
-The server checks the role on every admin endpoint. Hiding a page in React is not enough.
+There are two roles, `user` and `admin`. The backend checks the role for every admin request. Hiding the admin page in React is not enough.
 
-## 4. Objects
+## What we store
 
-### User
+A user has `user_id`, `name`, `email`, `phone` and `role`. Email is unique and saved in small letters. The password is never sent back.
 
-| Field | Type | Notes |
-|---|---|---|
-| `user_id` | number | |
-| `name` | text | |
-| `email` | text | Unique, stored in lowercase |
-| `phone` | text | |
-| `role` | text | `user` or `admin` |
+A package has:
 
-The password and its hash are never returned.
+- `package_id` - given by the server
+- `title` - up to 150 characters
+- `destination` - up to 100 characters
+- `duration_days` - whole number, at least 1
+- `price` - price for one person, more than 0, up to 2 decimals
+- `description`
+- `created_at` - added by the server (UTC)
 
-### Package
+Everything except the id and date is required.
 
-| Field | Type | Rules when creating or editing |
-|---|---|---|
-| `package_id` | number | Set by the server |
-| `title` | text | Required, up to 150 characters |
-| `destination` | text | Required, up to 100 characters |
-| `duration_days` | whole number | Required, 1 or more |
-| `price` | number | Required, more than 0, up to 2 decimal places. Price for one traveler |
-| `description` | text | Required |
-| `created_at` | date and time | Set by the server, ISO 8601 in UTC |
+## Register
 
-## 5. Endpoints
-
-| Method and URL | Who can use it |
-|---|---|
-| `POST /api/auth/register` | Anyone |
-| `POST /api/auth/login` | Anyone |
-| `GET /api/packages` | Anyone |
-| `GET /api/packages/{id}` | Anyone |
-| `POST /api/packages` | Admin |
-| `PUT /api/packages/{id}` | Admin |
-| `DELETE /api/packages/{id}` | Admin |
-
-### 5.1 Register: `POST /api/auth/register`
-
-| Field | Rules |
-|---|---|
-| `name` | Required, up to 100 characters |
-| `email` | Required, valid, not already registered |
-| `phone` | Required, 10 to 15 digits, may start with `+` |
-| `password` | Required, at least 8 characters, not only numbers, not a very common password |
-
-Every registration creates a `user`. A `role` sent in the request is ignored. "Confirm password" is checked by the frontend only.
-
-Request:
+`POST /api/auth/register` (anyone)
 
 ```json
 {
@@ -124,7 +84,14 @@ Request:
 }
 ```
 
-Response `201`:
+- name: up to 100 characters
+- email: must be valid and not used before
+- phone: 10 to 15 digits, can start with `+`
+- password: at least 8 characters, not only numbers, not a very common one
+
+All of these are required. Everyone who registers becomes a `user`, even if they send a role. "Confirm password" is checked only on the frontend.
+
+Reply (201), or 400 if something is wrong:
 
 ```json
 {
@@ -143,13 +110,9 @@ Response `201`:
 }
 ```
 
-Errors: `400`.
+## Login
 
-### 5.2 Login: `POST /api/auth/login`
-
-The same endpoint serves travelers and admins. The frontend reads `role` to decide which screens to show. Email is not case-sensitive.
-
-Request:
+`POST /api/auth/login` (anyone)
 
 ```json
 {
@@ -158,7 +121,9 @@ Request:
 }
 ```
 
-Response `200`:
+Travelers and admin both use this. The frontend looks at `role` to decide what to show. Capital letters in the email don't matter.
+
+Reply (200):
 
 ```json
 {
@@ -177,7 +142,7 @@ Response `200`:
 }
 ```
 
-Errors: `400` (a field is missing), `401`:
+A missing field gives 400. A wrong email or password gives 401:
 
 ```json
 {
@@ -187,19 +152,13 @@ Errors: `400` (a field is missing), `401`:
 }
 ```
 
-### 5.3 List packages: `GET /api/packages`
+## List packages
 
-Returns active packages, newest first. All query parameters are optional and can be combined.
+`GET /api/packages` (anyone)
 
-| Parameter | Effect |
-|---|---|
-| `destination` | Destination contains this text, ignoring case |
-| `min_price` | Price is this or more |
-| `max_price` | Price is this or less |
+Shows all packages, newest first. You can filter with `destination` (part of the name is enough), `min_price` and `max_price`, one or more together. For example:
 
-Example: `GET /api/packages?destination=kerala&max_price=20000`
-
-Response `200`:
+`GET /api/packages?destination=kerala&max_price=20000`
 
 ```json
 {
@@ -221,11 +180,13 @@ Response `200`:
 }
 ```
 
-No match returns `200` with `"packages": []`. Errors: `400` (a price filter is not a number).
+If nothing matches, you get an empty list. If a price filter isn't a number, you get 400.
 
-### 5.4 Package details: `GET /api/packages/{id}`
+## One package
 
-Response `200`:
+`GET /api/packages/{id}` (anyone)
+
+This is for the Package Details page.
 
 ```json
 {
@@ -245,11 +206,11 @@ Response `200`:
 }
 ```
 
-Errors: `404` (no such package, or it was deleted).
+You get 404 if it doesn't exist or was deleted.
 
-### 5.5 Add a package: `POST /api/packages` (admin)
+## Add a package
 
-Request:
+`POST /api/packages` (admin)
 
 ```json
 {
@@ -261,23 +222,19 @@ Request:
 }
 ```
 
-Response `201`: message `"Package created"`, `data.package` as in 5.4.
+Replies with 201, the message "Package created" and the new package. Errors: 400, 401, 403.
 
-Errors: `400`, `401`, `403`.
+## Edit a package
 
-### 5.6 Edit a package: `PUT /api/packages/{id}` (admin)
+`PUT /api/packages/{id}` (admin)
 
-Send all five fields, as in 5.5, even the unchanged ones.
+Send all five fields like in "Add a package", even the ones you didn't change. Replies with 200, "Package updated" and the package. Errors: 400, 401, 403, 404.
 
-Response `200`: message `"Package updated"`, `data.package` as in 5.4.
+## Delete a package
 
-Errors: `400`, `401`, `403`, `404`.
+`DELETE /api/packages/{id}` (admin)
 
-### 5.7 Delete a package: `DELETE /api/packages/{id}` (admin)
-
-The package is hidden, not erased, so existing bookings keep their link to it.
-
-Response `200`:
+We only hide the package, so old bookings don't break.
 
 ```json
 {
@@ -287,21 +244,21 @@ Response `200`:
 }
 ```
 
-Errors: `401`, `403`, `404`.
+Errors: 401, 403, 404.
 
-## 6. What the other workstreams need from this
+## Notes for the team
 
-- **W1:** `users` uses email to log in and has a `role`. An account made with `createsuperuser` must get the role `admin`. `packages` needs an `is_active` column, true by default.
-- **W3:** Use the same response format and token. Refuse new bookings for deleted packages, but keep showing them in booking history. `total_price` is `price` × `travelers_count`.
-- **W4 and W5:** Build mock data with the field names above, and keep the base URL in one place in `services/`.
+- W1: we log in with email, and users need a `role`. If an admin is made with `createsuperuser`, the role should be `admin`. Packages need an `is_active` column (true by default).
+- W3: please use the same reply format and token. Don't allow new bookings for deleted packages, but still show old ones in history. `total_price` = `price` x `travelers_count`.
+- W4 and W5: you can make dummy data with these field names. Keep the backend URL in one place inside `services/`.
 
-## 7. To agree before this is final
+## Points to decide
 
-1. **Package fields.** The README also lists available slots and a package image. Proposal: leave both out of version 1. The project document treats image uploads as a stretch goal.
-2. **Price.** For one traveler, in rupees, sent as a number.
-3. **Package details URL.** `GET /api/packages/{id}` is not in the project document's endpoint table. It is added here for the Package Details page.
-4. **Delete.** Hides the package. There is no restore option in version 1.
-5. **Login.** Token authentication, using email and password. No username.
-6. **Errors.** The `success`, `message`, `errors` format in section 2.
-7. **Register.** Also logs the new user in, by returning a token.
-8. **Paging.** None in version 1. The list returns every matching package.
+1. The README also mentions available slots and a package image. I left them out for now.
+2. Price is per person, in rupees, sent as a number. With a number, React can sort, compare and show totals without converting text first. Django sends decimals as text by default, so we will have to change that setting.
+3. I added `GET /api/packages/{id}`, which isn't in the project document. The Package Details page needs one package. If someone refreshes that page or opens its link directly, we only have the id, and loading the whole list to find one package is wasteful.
+4. Delete only hides the package. Bookings are linked to packages, so erasing one would either be blocked by the database or take people's booking history with it. There is no restore yet because we were only asked for add, edit and delete. We can add it later if needed.
+5. Login is with email and password, using a token. No username.
+6. Error replies use `success`, `message` and `errors`.
+7. Registering also logs you in.
+8. No pagination for now.
