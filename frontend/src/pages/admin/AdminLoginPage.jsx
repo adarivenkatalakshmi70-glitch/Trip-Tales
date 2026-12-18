@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Lock, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../hooks'
 import { DEMO_ADMIN_CREDENTIALS } from '../../services/authService'
@@ -22,7 +22,7 @@ export function AdminLoginPage() {
   const redirectTo = params.get('redirect') || '/admin'
 
   if (isAuthenticated && isAdmin) {
-    navigate(redirectTo, { replace: true })
+    return <Navigate to={redirectTo} replace />
   }
 
   const handleFillDemo = () => {

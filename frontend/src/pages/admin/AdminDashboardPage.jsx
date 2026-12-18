@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -35,26 +35,24 @@ export function AdminDashboardPage() {
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
 
-  const loadOverview = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const [pkgRes, bookRes] = await Promise.all([
-        fetchAdminPackages(),
-        fetchAllBookings(),
-      ])
-      setPackages(pkgRes.items)
-      setBookings(bookRes.items)
-    } catch (err) {
-      setError(err.message || 'Unable to load dashboard metrics.')
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    let active = true
+    Promise.all([fetchAdminPackages(), fetchAllBookings()])
+      .then(([pkgRes, bookRes]) => {
+        if (!active) return
+        setPackages(pkgRes.items)
+        setBookings(bookRes.items)
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Unable to load dashboard metrics.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
     }
   }, [])
-
-  useEffect(() => {
-    loadOverview()
-  }, [loadOverview])
 
   const stats = useMemo(() => {
     const pendingCount = bookings.filter((b) => b.status === 'Pending').length

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, Search, X } from 'lucide-react'
 import { fetchAllBookings, updateBookingStatus } from '../../services/adminService'
 import { formatINR, formatTravelDate } from '../../utils/formatters'
@@ -24,24 +24,27 @@ export function AdminBookingsPage() {
   const [updatingId, setUpdatingId] = useState(null)
   const [feedback, setFeedback] = useState({ type: '', message: '' })
 
-  const loadBookings = useCallback(async () => {
-    setLoading(true)
-    try {
-      const { items } = await fetchAllBookings()
-      setBookings(items)
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        message: err.message || 'Unable to load customer bookings.',
+  useEffect(() => {
+    let active = true
+    fetchAllBookings()
+      .then(({ items }) => {
+        if (active) setBookings(items)
       })
-    } finally {
-      setLoading(false)
+      .catch((err) => {
+        if (active) {
+          setFeedback({
+            type: 'error',
+            message: err.message || 'Unable to load customer bookings.',
+          })
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
     }
   }, [])
-
-  useEffect(() => {
-    loadBookings()
-  }, [loadBookings])
 
   const filteredBookings = useMemo(() => {
     const q = query.trim().toLowerCase()

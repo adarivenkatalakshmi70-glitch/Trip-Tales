@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Edit2, MapPin, Plus, Search, Trash2 } from 'lucide-react'
 import { ConfirmDeleteModal } from '../../components/admin/ConfirmDeleteModal'
@@ -27,24 +27,27 @@ export function AdminPackagesPage() {
   const [deletingPkg, setDeletingPkg] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const loadPackages = useCallback(async () => {
-    setLoading(true)
-    try {
-      const { items } = await fetchAdminPackages()
-      setPackages(items)
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        message: err.message || 'Unable to load tour packages.',
+  useEffect(() => {
+    let active = true
+    fetchAdminPackages()
+      .then(({ items }) => {
+        if (active) setPackages(items)
       })
-    } finally {
-      setLoading(false)
+      .catch((err) => {
+        if (active) {
+          setFeedback({
+            type: 'error',
+            message: err.message || 'Unable to load tour packages.',
+          })
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
     }
   }, [])
-
-  useEffect(() => {
-    loadPackages()
-  }, [loadPackages])
 
   const filteredPackages = useMemo(() => {
     const q = query.trim().toLowerCase()
