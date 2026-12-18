@@ -1,0 +1,73 @@
+import { Link } from 'react-router-dom'
+import './Footer.css'
+
+/**
+ * Editorial footer for Trip Tales India (based in Kolkata, West Bengal).
+ */
+export function Footer() {
+  return (
+    <footer className="tt-footer">
+      <div className="tt-container">
+        <div className="tt-footer__top">
+          <div className="tt-footer__brand-col">
+            <div className="tt-footer__brand">
+              <span className="tt-footer__dot" aria-hidden="true" />
+              <span className="tt-footer__wordmark">Trip Tales India</span>
+            </div>
+            <p className="tt-footer__tagline">
+              Slow, story-led journeys across Kashmir, Himachal, Ladakh, Meghalaya,
+              Rajasthan, Kerala, Goa, Sikkim, Andaman, Uttarakhand, and curated global
+              horizons — tailored for Indian travellers.
+            </p>
+            <p className="tt-footer__offices">
+              Curated in Kolkata, West Bengal, India
+            </p>
+          </div>
+
+          <div className="tt-footer__columns">
+            <div className="tt-footer__col">
+              <p className="tt-footer__heading">India &amp; Islands</p>
+              <ul>
+                <li><Link to="/packages?destination=Kashmir">Kashmir</Link></li>
+                <li><Link to="/packages?destination=Himachal">Himachal &amp; Spiti</Link></li>
+                <li><Link to="/packages?destination=Ladakh">Ladakh</Link></li>
+                <li><Link to="/packages?destination=Meghalaya">Meghalaya</Link></li>
+                <li><Link to="/packages?destination=Rajasthan">Rajasthan</Link></li>
+                <li><Link to="/packages?destination=Kerala">Kerala</Link></li>
+                <li><Link to="/packages?destination=Goa">Goa · Andaman · Sikkim</Link></li>
+              </ul>
+            </div>
+
+            <div className="tt-footer__col">
+              <p className="tt-footer__heading">International</p>
+              <ul>
+                <li><Link to="/packages?region=international&destination=Japan">Japan</Link></li>
+                <li><Link to="/packages?region=international&destination=Dubai">Dubai</Link></li>
+                <li><Link to="/packages?region=international&destination=Bali">Bali · Vietnam · Thailand</Link></li>
+                <li><Link to="/packages?region=international&destination=Singapore">Singapore &amp; Malaysia</Link></li>
+                <li><Link to="/packages?region=international&destination=Switzerland">Switzerland &amp; Europe</Link></li>
+              </ul>
+            </div>
+
+            <div className="tt-footer__col">
+              <p className="tt-footer__heading">Traveler Desk</p>
+              <ul>
+                <li><Link to="/packages">All Packages</Link></li>
+                <li><Link to="/book">Book a Journey</Link></li>
+                <li><Link to="/bookings">My Bookings</Link></li>
+                <li><Link to="/bookings/history">Booking History</Link></li>
+                <li><Link to="/login">Traveler Sign In</Link></li>
+                <li><Link to="/register">Create Account</Link></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="tt-footer__bottom">
+          <span>© {new Date().getFullYear()} Trip Tales India · Kolkata, West Bengal</span>
+          <span>Story-led Indian &amp; International Journeys</span>
+        </div>
+      </div>
+    </footer>
+  )
+}
