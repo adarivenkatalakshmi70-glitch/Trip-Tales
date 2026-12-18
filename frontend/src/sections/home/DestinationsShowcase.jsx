@@ -87,19 +87,21 @@ const REGION_PLATES = [
   },
   {
     id: 'Andaman',
-    name: 'Andaman & Goa',
-    epithet: 'Emerald coral lagoons & quiet coves',
+    to: '/packages?destination=Andaman',
+    name: 'Andaman Islands',
+    epithet: 'Emerald coral lagoons & ivory coves',
     description:
-      'Havelock’s ivory Radhanagar sands, Neil reefs, and South Goa’s slow coastal villages.',
+      'Havelock’s Radhanagar sands, Neil Island coral bridges, and calm Andaman Sea ferries.',
     season: 'Oct – May',
-    price: 'From ₹23,800',
+    price: 'From ₹43,200',
     image: MEDIA.andaman,
     fallbackImage: FALLBACK_BY_REGION.beach,
     alt: 'Turquoise lagoon and ivory beach on Havelock Island, Andaman',
     ratio: 'landscape',
   },
   {
-    id: 'Switzerland',
+    id: 'international',
+    to: '/packages?region=international',
     name: 'Europe & Japan',
     epithet: 'Curated global horizons from India',
     description:
@@ -191,52 +193,55 @@ export function DestinationsShowcase() {
           </div>
 
           {/* Destination Editorial Plates */}
-          {REGION_PLATES.map((item, idx) => (
-            <article key={item.id} className="tt-destinations__card">
-              <Link
-                to={`/packages?destination=${encodeURIComponent(item.id)}`}
-                className={`tt-destinations__media ${
-                  item.ratio === 'portrait'
-                    ? 'tt-destinations__media--portrait'
-                    : 'tt-destinations__media--landscape'
-                }`}
-              >
-                <EditorialImage
-                  src={item.image}
-                  fallbackSrc={item.fallbackImage}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="tt-destinations__img"
-                />
-              </Link>
+          {REGION_PLATES.map((item, idx) => {
+            const targetUrl = item.to || `/packages?destination=${encodeURIComponent(item.id)}`
+            return (
+              <article key={item.id} className="tt-destinations__card">
+                <Link
+                  to={targetUrl}
+                  className={`tt-destinations__media ${
+                    item.ratio === 'portrait'
+                      ? 'tt-destinations__media--portrait'
+                      : 'tt-destinations__media--landscape'
+                  }`}
+                >
+                  <EditorialImage
+                    src={item.image}
+                    fallbackSrc={item.fallbackImage}
+                    alt={item.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="tt-destinations__img"
+                  />
+                </Link>
 
-              <div className="tt-destinations__body">
-                <div className="tt-destinations__meta-row">
-                  <span className="tt-destinations__index">
-                    {String(idx + 1).padStart(2, '0')} /{' '}
-                    {String(REGION_PLATES.length).padStart(2, '0')}
-                  </span>
-                  <span className="tt-destinations__price">{item.price}</span>
+                <div className="tt-destinations__body">
+                  <div className="tt-destinations__meta-row">
+                    <span className="tt-destinations__index">
+                      {String(idx + 1).padStart(2, '0')} /{' '}
+                      {String(REGION_PLATES.length).padStart(2, '0')}
+                    </span>
+                    <span className="tt-destinations__price">{item.price}</span>
+                  </div>
+
+                  <h3 className="tt-destinations__name">{item.name}</h3>
+                  <p className="tt-destinations__epithet">{item.epithet}</p>
+                  <p className="tt-destinations__desc">{item.description}</p>
+
+                  <div className="tt-destinations__card-footer">
+                    <span className="tt-destinations__season">Best: {item.season}</span>
+                    <Link
+                      to={targetUrl}
+                      className="tt-destinations__explore"
+                    >
+                      <span>Explore</span>
+                      <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
-
-                <h3 className="tt-destinations__name">{item.name}</h3>
-                <p className="tt-destinations__epithet">{item.epithet}</p>
-                <p className="tt-destinations__desc">{item.description}</p>
-
-                <div className="tt-destinations__card-footer">
-                  <span className="tt-destinations__season">Best: {item.season}</span>
-                  <Link
-                    to={`/packages?destination=${encodeURIComponent(item.id)}`}
-                    className="tt-destinations__explore"
-                  >
-                    <span>Explore</span>
-                    <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            )
+          })}
         </div>
 
         <div className="tt-destinations__progress" aria-hidden="true">

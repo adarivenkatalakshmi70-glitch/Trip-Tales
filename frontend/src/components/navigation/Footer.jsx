@@ -34,7 +34,10 @@ export function Footer() {
                 <li><Link to="/packages?destination=Meghalaya">Meghalaya</Link></li>
                 <li><Link to="/packages?destination=Rajasthan">Rajasthan</Link></li>
                 <li><Link to="/packages?destination=Kerala">Kerala</Link></li>
-                <li><Link to="/packages?destination=Goa">Goa · Andaman · Sikkim</Link></li>
+                <li><Link to="/packages?destination=Goa">Goa</Link></li>
+                <li><Link to="/packages?destination=Sikkim">Sikkim &amp; Darjeeling</Link></li>
+                <li><Link to="/packages?destination=Andaman">Andaman</Link></li>
+                <li><Link to="/packages?destination=Uttarakhand">Uttarakhand</Link></li>
               </ul>
             </div>
 
@@ -43,9 +46,11 @@ export function Footer() {
               <ul>
                 <li><Link to="/packages?region=international&destination=Japan">Japan</Link></li>
                 <li><Link to="/packages?region=international&destination=Dubai">Dubai</Link></li>
-                <li><Link to="/packages?region=international&destination=Bali">Bali · Vietnam · Thailand</Link></li>
-                <li><Link to="/packages?region=international&destination=Singapore">Singapore &amp; Malaysia</Link></li>
-                <li><Link to="/packages?region=international&destination=Switzerland">Switzerland &amp; Europe</Link></li>
+                <li><Link to="/packages?region=international&destination=Bali">Bali, Indonesia</Link></li>
+                <li><Link to="/packages?region=international&destination=Vietnam">Vietnam</Link></li>
+                <li><Link to="/packages?region=international&destination=Thailand">Thailand</Link></li>
+                <li><Link to="/packages?region=international&destination=Singapore%20%26%20Malaysia">Singapore &amp; Malaysia</Link></li>
+                <li><Link to="/packages?region=international&destination=Europe">Switzerland &amp; Europe</Link></li>
               </ul>
             </div>
 

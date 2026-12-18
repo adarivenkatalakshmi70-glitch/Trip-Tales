@@ -22,6 +22,7 @@ export const DESTINATION_OPTIONS = [
   'Thailand',
   'Japan',
   'Switzerland',
+  'Europe',
   'France & Italy',
   'Greece & Spain',
   'Central Europe',

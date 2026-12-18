@@ -139,7 +139,7 @@ export function EditorialNarrative() {
               fig trees across mountain rivers for generations. You cross them the way
               they were made — slowly, and on foot.
             </p>
-            <Link to="/packages/meghalaya-living-roots" className="tt-narrative__link">
+            <Link to="/packages/meghalaya-shillong-cherrapunji-dawki" className="tt-narrative__link">
               <span>Read Meghalaya itinerary</span>
               <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
             </Link>
@@ -153,7 +153,7 @@ export function EditorialNarrative() {
               quiet shikara over mirror-still water while snow ridges catch the earliest
               rose gold above Srinagar.
             </p>
-            <Link to="/packages/kashmir-dal-shikara" className="tt-narrative__link">
+            <Link to="/packages/kashmir-srinagar-pahalgam-gulmarg" className="tt-narrative__link">
               <span>Explore Kashmir stays</span>
               <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
             </Link>

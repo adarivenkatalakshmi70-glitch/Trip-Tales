@@ -75,12 +75,36 @@ export async function fetchPackages(params = {}) {
   }
 }
 
+const LEGACY_SLUG_ALIASES = {
+  'meghalaya-living-roots': 'meghalaya-shillong-cherrapunji-dawki',
+  'kashmir-dal-shikara': 'kashmir-srinagar-pahalgam-gulmarg',
+  'kerala-backwaters-munnar': 'kerala-munnar-alleppey-backwaters',
+  'rajasthan-thar-jaisalmer': 'rajasthan-jaipur-jaisalmer-desert',
+  'himachal-kinnaur-cedar': 'himachal-shimla-manali-pine',
+  'kyoto-autumn-slow-journey': 'japan-tokyo-hakone-kyoto-nara',
+}
+
+export function findCatalogPackage(idOrSlug) {
+  const rawKey = decodeURIComponent(String(idOrSlug || '')).trim().toLowerCase()
+  const lookupKey = LEGACY_SLUG_ALIASES[rawKey] || rawKey
+  return (
+    PACKAGES_CATALOG.find(
+      (item) =>
+        String(item.id).toLowerCase() === lookupKey ||
+        item.slug.toLowerCase() === lookupKey,
+    ) || null
+  )
+}
+
 /**
  * Fetch single package details by ID or slug (W2 Django GET /packages/:id/).
  */
 export async function fetchPackageById(idOrSlug) {
+  const rawKey = decodeURIComponent(String(idOrSlug || '')).trim().toLowerCase()
+  const lookupKey = LEGACY_SLUG_ALIASES[rawKey] || rawKey
+
   try {
-    const response = await apiClient.get(`/packages/${idOrSlug}/`)
+    const response = await apiClient.get(`/packages/${lookupKey}/`)
     const normalized = normalizePackage(response.data)
     if (!normalized) throw new Error('Package not found.')
     return { item: normalized, mode: 'api' }
@@ -90,9 +114,7 @@ export async function fetchPackageById(idOrSlug) {
         cause: error,
       })
     }
-    const found = PACKAGES_CATALOG.find(
-      (item) => String(item.id) === String(idOrSlug) || item.slug === String(idOrSlug),
-    )
+    const found = findCatalogPackage(idOrSlug)
     if (!found) {
       throw new Error('The requested journey package could not be found.', { cause: error })
     }

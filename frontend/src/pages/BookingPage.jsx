@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck } from 'lucide-r
 import { PACKAGES_CATALOG } from '../data/packagesCatalog'
 import { useAuth } from '../hooks'
 import { createBooking } from '../services/bookingService'
-import { fetchPackages } from '../services/packageService'
+import { fetchPackages, findCatalogPackage } from '../services/packageService'
 import { formatINR, getTodayIsoDate } from '../utils/formatters'
 import './BookingPage.css'
 
@@ -19,7 +19,10 @@ export function BookingPage() {
   const { user, isAuthenticated } = useAuth()
 
   const [catalog, setCatalog] = useState(PACKAGES_CATALOG)
-  const [selectedSlug, setSelectedSlug] = useState(id || PACKAGES_CATALOG[0].slug)
+  const initialMatched = id ? findCatalogPackage(id) : null
+  const [selectedSlug, setSelectedSlug] = useState(
+    initialMatched?.slug || PACKAGES_CATALOG[0].slug,
+  )
   const [loadingPkg, setLoadingPkg] = useState(true)
 
   const [travelDate, setTravelDate] = useState(searchParams.get('date') || '')
@@ -44,7 +47,9 @@ export function BookingPage() {
         if (items.length > 0) {
           setCatalog(items)
           if (id) {
-            const matched = items.find((p) => p.slug === id || String(p.id) === String(id))
+            const matched =
+              items.find((p) => p.slug === id || String(p.id) === String(id)) ||
+              findCatalogPackage(id)
             if (matched) setSelectedSlug(matched.slug)
           }
         }
