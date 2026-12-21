@@ -29,7 +29,7 @@ class BookingListCreate(generics.ListCreateAPIView):
         data = serializer.validated_data
         serializer.save(
             user=request.user,
-            status="Pending",
+            status="pending",
             total_price=data["package"].price * data["travelers_count"])
         return ok("Booking created", {"booking": serializer.data}, 201)
 
@@ -40,7 +40,7 @@ def update_status(request, pk):
     if request.user.role != "admin":
         raise PermissionDenied("Admins only")
     new = request.data.get("status")
-    if new not in ["Pending", "Confirmed", "Cancelled"]:
+    if new not in ["pending", "confirmed", "cancelled"]:
         raise ValidationError({"status": ["Invalid status."]})
     booking = get_object_or_404(Booking, pk=pk)
     booking.status = new
