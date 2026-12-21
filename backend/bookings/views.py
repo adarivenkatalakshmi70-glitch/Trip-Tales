@@ -1,48 +1,78 @@
-from django.shortcuts import get_object_or_404
-from rest_framework import generics
+from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+
+from trip_tales.api import IsAdminRole, failure, success
 
 from .models import Booking
-from .responses import ok
 from .serializers import BookingSerializer
 
 
-class BookingListCreate(generics.ListCreateAPIView):
-    serializer_class = BookingSerializer
+def visible_to(user):
+    """Admins see every booking. Travelers see only their own."""
+    bookings = Booking.objects.select_related("package", "user")
+    if user.role == user.Role.ADMIN:
+        return bookings
+    return bookings.filter(user=user)
+
+
+def booking_reply(message, booking, status=200):
+    return success(message, {"booking": BookingSerializer(booking).data}, status)
+
+
+class BookingList(APIView):
+    """GET /api/bookings and POST /api/bookings."""
+
     permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        qs = Booking.objects.select_related("package").order_by("-travel_date")
-        if self.request.user.role == "admin":
-            return qs
-        return qs.filter(user=self.request.user)
+    def get(self, request):
+        bookings = visible_to(request.user).order_by("-travel_date", "-id")
+        return success("Bookings fetched",
+                       {"bookings": BookingSerializer(bookings, many=True).data})
 
-    def list(self, request, *args, **kwargs):
-        serializer = self.get_serializer(self.get_queryset(), many=True)
-        return ok("Bookings fetched", {"bookings": serializer.data})
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
+    def post(self, request):
+        serializer = BookingSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        serializer.save(
+        # The price and status are set here, never taken from the request.
+        booking = serializer.save(
             user=request.user,
-            status="Pending",
+            status=Booking.Status.PENDING,
             total_price=data["package"].price * data["travelers_count"])
-        return ok("Booking created", {"booking": serializer.data}, 201)
+        return booking_reply("Booking created", booking, 201)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def booking_detail(request, pk):
+    return booking_reply("Booking fetched", get_object_or_404(visible_to(request.user), pk=pk))
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAdminRole])
+def update_status(request, pk):
+    new = str(request.data.get("status", "")).lower()
+    if new not in Booking.Status.values:
+        raise ValidationError({"status": ["Use pending, confirmed or cancelled."]})
+    booking = get_object_or_404(visible_to(request.user), pk=pk)
+    booking.status = new
+    booking.save(update_fields=["status"])
+    return booking_reply("Status updated", booking)
 
 
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
-def update_status(request, pk):
-    if request.user.role != "admin":
-        raise PermissionDenied("Admins only")
-    new = request.data.get("status")
-    if new not in ["Pending", "Confirmed", "Cancelled"]:
-        raise ValidationError({"status": ["Invalid status."]})
-    booking = get_object_or_404(Booking, pk=pk)
-    booking.status = new
+def cancel_booking(request, pk):
+    """A traveler cancels their own booking before the travel date."""
+    booking = get_object_or_404(
+        Booking.objects.select_related("package", "user").filter(user=request.user), pk=pk)
+    if booking.status == Booking.Status.CANCELLED:
+        return failure("This booking is already cancelled.")
+    if booking.travel_date and booking.travel_date <= timezone.localdate():
+        return failure("Bookings can't be cancelled on or after the travel date.")
+    booking.status = Booking.Status.CANCELLED
     booking.save(update_fields=["status"])
-    return ok("Status updated", {"booking": BookingSerializer(booking).data})
+    return booking_reply("Booking cancelled", booking)

@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react'
-import { PACKAGES_CATALOG } from '../data/packagesCatalog'
 import { useAuth } from '../hooks'
 import { createBooking } from '../services/bookingService'
-import { fetchPackages, findCatalogPackage } from '../services/packageService'
-import { formatINR, getTodayIsoDate } from '../utils/formatters'
+import { fetchPackages } from '../services/packageService'
+import { formatINR, getTomorrowIsoDate } from '../utils/formatters'
+import './PackageDetailsPage.css'
 import './BookingPage.css'
 
 /**
- * Validated Traveler Booking Form supporting direct package links (/book/:id) or package selection (/book).
+ * Booking form for /book and /book/:id. The server stores the package, travel
+ * date and number of travellers; the traveller's details come from the account.
  */
 export function BookingPage() {
   const { id } = useParams()
@@ -18,69 +19,68 @@ export function BookingPage() {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
 
-  const [catalog, setCatalog] = useState(PACKAGES_CATALOG)
-  const initialMatched = id ? findCatalogPackage(id) : null
-  const [selectedSlug, setSelectedSlug] = useState(
-    initialMatched?.slug || PACKAGES_CATALOG[0].slug,
-  )
+  const [packages, setPackages] = useState([])
+  const [selectedKey, setSelectedKey] = useState(id || '')
   const [loadingPkg, setLoadingPkg] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   const [travelDate, setTravelDate] = useState(searchParams.get('date') || '')
   const [numTravelers, setNumTravelers] = useState(
-    Math.max(1, Number(searchParams.get('travelers') || 2)),
+    Math.min(12, Math.max(1, Number(searchParams.get('travelers') || 2))),
   )
-  const [departureCity, setDepartureCity] = useState(user?.city || 'Kolkata')
-  const [leadName, setLeadName] = useState(user?.full_name || 'Nirmalya Raja')
-  const [leadEmail, setLeadEmail] = useState(
-    user?.email || 'work.nirmalyaraja@gmail.com',
-  )
-  const [leadPhone, setLeadPhone] = useState(user?.phone || '9932218464')
-  const [specialRequests, setSpecialRequests] = useState('')
 
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
+    let active = true
     fetchPackages()
       .then(({ items }) => {
-        if (items.length > 0) {
-          setCatalog(items)
-          if (id) {
-            const matched =
-              items.find((p) => p.slug === id || String(p.id) === String(id)) ||
-              findCatalogPackage(id)
-            if (matched) setSelectedSlug(matched.slug)
-          }
-        }
+        if (active) setPackages(items)
       })
-      .finally(() => setLoadingPkg(false))
-  }, [id])
+      .catch((err) => {
+        if (active) setLoadError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoadingPkg(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const selectedPkg =
-    catalog.find((p) => p.slug === selectedSlug || String(p.id) === String(selectedSlug)) ||
-    catalog[0]
+    packages.find((p) => p.slug === selectedKey || p.id === selectedKey) || packages[0]
 
-  const baseTotal = selectedPkg.price * numTravelers
-  const gstAmount = Math.round(baseTotal * 0.05)
-  const grandTotal = baseTotal + gstAmount
+  if (loadingPkg || !selectedPkg) {
+    return (
+      <div className="tt-page">
+        <div className="tt-container">
+          {loadingPkg ? (
+            <div className="tt-details-skeleton" />
+          ) : (
+            <div className="tt-state-box">
+              <h1>Booking is not available</h1>
+              <p>{loadError || 'There are no packages to book yet.'}</p>
+              <Link to="/packages" className="tt-btn tt-btn--primary">
+                Back to All Packages
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const total = selectedPkg.price * numTravelers
 
   const validate = () => {
     const errs = {}
     if (!travelDate) {
       errs.travelDate = 'Select a departure date.'
-    } else if (travelDate < getTodayIsoDate()) {
-      errs.travelDate = 'Departure date must be today or in the future.'
-    }
-    if (numTravelers < 1 || numTravelers > selectedPkg.available_slots) {
-      errs.numTravelers = `Choose between 1 and ${selectedPkg.available_slots} available slots.`
-    }
-    if (!leadName.trim()) errs.leadName = 'Enter the lead traveller name.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail.trim())) {
-      errs.leadEmail = 'Enter a valid email for itinerary confirmation.'
-    }
-    if (!/^[6-9]\d{9}$/.test(leadPhone.trim())) {
-      errs.leadPhone = 'Enter a valid 10-digit Indian mobile number.'
+    } else if (travelDate < getTomorrowIsoDate()) {
+      errs.travelDate = 'Departure date must be in the future.'
     }
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
@@ -102,16 +102,9 @@ export function BookingPage() {
     setSubmitting(true)
     try {
       const { item } = await createBooking({
-        userId: user.id,
         packageId: selectedPkg.id,
         travelDate,
         numTravelers,
-        departureCity,
-        leadName: leadName.trim(),
-        leadEmail: leadEmail.trim(),
-        leadPhone: leadPhone.trim(),
-        specialRequests: specialRequests.trim(),
-        totalAmount: grandTotal,
       })
       navigate(`/bookings/${item.id}?created=1`)
     } catch (err) {
@@ -141,7 +134,7 @@ export function BookingPage() {
         {!isAuthenticated && (
           <div className="tt-banner tt-banner--warn tt-booking-auth-banner">
             <div>
-              <strong>Sign in required to lock slots:</strong> You can review your fare
+              <strong>Sign in required to book:</strong> You can review your fare
               below, then sign in or register to submit this reservation under your traveler
               profile.
             </div>
@@ -172,11 +165,10 @@ export function BookingPage() {
                   <span className="tt-field__label">Selected Package</span>
                   <select
                     value={selectedPkg.slug}
-                    disabled={loadingPkg}
-                    onChange={(e) => setSelectedSlug(e.target.value)}
+                    onChange={(e) => setSelectedKey(e.target.value)}
                     className="tt-select"
                   >
-                    {catalog.map((pkg) => (
+                    {packages.map((pkg) => (
                       <option key={pkg.id} value={pkg.slug}>
                         {pkg.name} ({formatINR(pkg.price)})
                       </option>
@@ -184,20 +176,6 @@ export function BookingPage() {
                   </select>
                 </label>
 
-                <label className="tt-field">
-                  <span className="tt-field__label">Departure City</span>
-                  <select
-                    value={departureCity}
-                    onChange={(e) => setDepartureCity(e.target.value)}
-                    className="tt-select"
-                  >
-                    {selectedPkg.departureCities.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                </label>
               </div>
 
               <div className="tt-booking-row">
@@ -205,7 +183,7 @@ export function BookingPage() {
                   <span className="tt-field__label">Travel Date</span>
                   <input
                     type="date"
-                    min={getTodayIsoDate()}
+                    min={getTomorrowIsoDate()}
                     value={travelDate}
                     onChange={(e) => setTravelDate(e.target.value)}
                     className={`tt-input ${fieldErrors.travelDate ? 'tt-input--error' : ''}`}
@@ -216,91 +194,35 @@ export function BookingPage() {
                 </label>
 
                 <label className="tt-field">
-                  <span className="tt-field__label">
-                    Number of Travellers (Max {selectedPkg.available_slots})
-                  </span>
+                  <span className="tt-field__label">Number of Travellers (Max 12)</span>
                   <input
                     type="number"
                     min={1}
-                    max={selectedPkg.available_slots}
+                    max={12}
                     value={numTravelers}
                     onChange={(e) =>
-                      setNumTravelers(Math.max(1, Number(e.target.value) || 1))
+                      setNumTravelers(Math.min(12, Math.max(1, Math.round(Number(e.target.value)) || 1)))
                     }
-                    className={`tt-input ${fieldErrors.numTravelers ? 'tt-input--error' : ''}`}
+                    className="tt-input"
                   />
-                  {fieldErrors.numTravelers && (
-                    <span className="tt-field__error">{fieldErrors.numTravelers}</span>
-                  )}
                 </label>
               </div>
             </section>
 
-            <section className="tt-booking-section">
-              <h2>2. Lead Traveller Details</h2>
-
-              <div className="tt-booking-row">
-                <label className="tt-field">
-                  <span className="tt-field__label">Full Name (as per ID)</span>
-                  <input
-                    type="text"
-                    value={leadName}
-                    onChange={(e) => setLeadName(e.target.value)}
-                    placeholder="Lead traveller full name"
-                    className={`tt-input ${fieldErrors.leadName ? 'tt-input--error' : ''}`}
-                  />
-                  {fieldErrors.leadName && (
-                    <span className="tt-field__error">{fieldErrors.leadName}</span>
-                  )}
-                </label>
-
-                <label className="tt-field">
-                  <span className="tt-field__label">Email Address</span>
-                  <input
-                    type="email"
-                    value={leadEmail}
-                    onChange={(e) => setLeadEmail(e.target.value)}
-                    placeholder="traveller@example.com"
-                    className={`tt-input ${fieldErrors.leadEmail ? 'tt-input--error' : ''}`}
-                  />
-                  {fieldErrors.leadEmail && (
-                    <span className="tt-field__error">{fieldErrors.leadEmail}</span>
-                  )}
-                </label>
-              </div>
-
-              <label className="tt-field">
-                <span className="tt-field__label">Indian Mobile Number (+91)</span>
-                <input
-                  type="tel"
-                  value={leadPhone}
-                  onChange={(e) => setLeadPhone(e.target.value)}
-                  placeholder="10-digit mobile number"
-                  className={`tt-input ${fieldErrors.leadPhone ? 'tt-input--error' : ''}`}
-                />
-                {fieldErrors.leadPhone && (
-                  <span className="tt-field__error">{fieldErrors.leadPhone}</span>
-                )}
-              </label>
-
-              <label className="tt-field">
-                <span className="tt-field__label">
-                  Dietary / Room Preferences (Optional)
-                </span>
-                <textarea
-                  rows={3}
-                  value={specialRequests}
-                  onChange={(e) => setSpecialRequests(e.target.value)}
-                  placeholder="Vegetarian / Jain meals, adjoining family rooms, senior accessibility notes..."
-                  className="tt-textarea"
-                />
-              </label>
-            </section>
+            {isAuthenticated && (
+              <section className="tt-booking-section">
+                <h2>2. Lead Traveller</h2>
+                <p>
+                  <strong>{user.full_name}</strong> · {user.email}
+                  {user.phone ? ` · ${user.phone}` : ''}
+                </p>
+              </section>
+            )}
 
             <button
               type="submit"
               className="tt-btn tt-btn--primary tt-booking-submit"
-              disabled={submitting || selectedPkg.available_slots <= 0}
+              disabled={submitting}
             >
               <CheckCircle2 size={17} strokeWidth={1.9} aria-hidden="true" />
               <span>
@@ -308,7 +230,7 @@ export function BookingPage() {
                   ? 'Sign In to Confirm Booking'
                   : submitting
                     ? 'Confirming Reservation...'
-                    : `Confirm Booking · ${formatINR(grandTotal)}`}
+                    : `Confirm Booking · ${formatINR(total)}`}
               </span>
             </button>
           </form>
@@ -338,23 +260,19 @@ export function BookingPage() {
                     <span>
                       Base fare ({formatINR(selectedPkg.price)} × {numTravelers})
                     </span>
-                    <span>{formatINR(baseTotal)}</span>
-                  </div>
-                  <div>
-                    <span>GST (5%)</span>
-                    <span>{formatINR(gstAmount)}</span>
+                    <span>{formatINR(total)}</span>
                   </div>
                   <div className="is-total">
-                    <span>Total Amount (INR)</span>
-                    <span>{formatINR(grandTotal)}</span>
+                    <span>Total (before 5% GST)</span>
+                    <span>{formatINR(total)}</span>
                   </div>
                 </div>
 
                 <div className="tt-summary-trust">
                   <ShieldCheck size={16} strokeWidth={1.85} aria-hidden="true" />
                   <span>
-                    Includes daily breakfast, dinner &amp; evening snacks. Final confirmation
-                    is issued once verified by our Kolkata reservations desk.
+                    5% GST is not included in this total. Your booking stays pending until
+                    the Trip Tales desk confirms it.
                   </span>
                 </div>
               </div>

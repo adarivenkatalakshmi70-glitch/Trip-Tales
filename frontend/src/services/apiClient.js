@@ -6,49 +6,55 @@ export const API_BASE_URL =
 export const STORAGE_KEYS = {
   token: 'trip_tales_auth_token',
   user: 'trip_tales_auth_user',
-  usersDb: 'trip_tales_local_users_v2',
-  bookingsDb: 'trip_tales_local_bookings_v2',
 }
 
-/**
- * Shared Axios instance configured for Django REST Framework (W2/W3 APIs).
- */
+export const SESSION_EXPIRED_EVENT = 'trip-tales:session-expired'
+
+/** Shared Axios instance for the Django API. URLs have no trailing slash. */
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 6000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  timeout: 10000,
+  headers: { 'Content-Type': 'application/json' },
 })
 
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem(STORAGE_KEYS.token)
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
+  if (token) config.headers.Authorization = `Token ${token}`
   return config
 })
 
-export function isBackendUnavailable(error) {
-  if (!error) return false
-  return (
-    !error.response ||
-    error.code === 'ERR_NETWORK' ||
-    error.code === 'ECONNABORTED' ||
-    error.response.status === 404
-  )
-}
-
-export function extractApiErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
-  const data = error?.response?.data
-  if (typeof data === 'string' && data.trim()) return data
-  if (data?.detail) return String(data.detail)
-  if (data?.message) return String(data.message)
-  if (data && typeof data === 'object') {
-    const firstKey = Object.keys(data)[0]
-    const firstVal = data[firstKey]
-    if (Array.isArray(firstVal) && firstVal[0]) return `${firstKey}: ${firstVal[0]}`
-    if (typeof firstVal === 'string') return `${firstKey}: ${firstVal}`
+// A token the server no longer accepts is thrown away. Public pages are then
+// loaded again without it.
+apiClient.interceptors.response.use(undefined, (error) => {
+  const { config, response } = error
+  const hadToken = Boolean(config?.headers?.Authorization)
+  if (response?.status === 401 && hadToken && !config.url.startsWith('/auth/')) {
+    localStorage.removeItem(STORAGE_KEYS.token)
+    localStorage.removeItem(STORAGE_KEYS.user)
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    if (config.method === 'get' && !config.retried) {
+      delete config.headers.Authorization
+      return apiClient({ ...config, retried: true })
+    }
   }
-  return error?.message || fallback
+  return Promise.reject(error)
+})
+
+/** Turn the API's {success, message, errors} reply into one readable Error. */
+export function toApiError(error, fallback = 'Something went wrong. Please try again.') {
+  const data = error?.response?.data
+  const fieldErrors = {}
+  for (const [key, value] of Object.entries(data?.errors || {})) {
+    fieldErrors[key] = String(Array.isArray(value) ? value[0] : value)
+  }
+
+  let message = Object.values(fieldErrors)[0] || data?.message || fallback
+  if (!error?.response) {
+    message = 'Cannot reach the Trip Tales server. Check that the backend is running.'
+  }
+
+  const result = new Error(message, { cause: error })
+  result.status = error?.response?.status
+  result.fieldErrors = fieldErrors
+  return result
 }

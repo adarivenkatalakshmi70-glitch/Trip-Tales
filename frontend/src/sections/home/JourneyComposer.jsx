@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Calendar, MapPin, Minus, Plus, Users } from 'lucide-react'
+import { ArrowRight, Calendar, MapPin, Minus, Plus } from 'lucide-react'
 import { EditorialImage } from '../../components'
 import { PACKAGES_CATALOG } from '../../data/packagesCatalog'
-import { formatINR, getTodayIsoDate } from '../../utils/formatters'
+import { fetchPackages } from '../../services/packageService'
+import { formatINR, getTomorrowIsoDate } from '../../utils/formatters'
 import { MOTION_EASE } from '../../components/motion/motionPresets'
 import './JourneyComposer.css'
 
@@ -13,21 +14,31 @@ import './JourneyComposer.css'
  */
 export function JourneyComposer() {
   const navigate = useNavigate()
-  const [selectedId, setSelectedId] = useState('pkg-udaipur-mewar')
+  const [packages, setPackages] = useState(PACKAGES_CATALOG)
+  const [selectedSlug, setSelectedSlug] = useState('udaipur-mewar-palaces')
   const [departureDate, setDepartureDate] = useState('')
   const [travelers, setTravelers] = useState(2)
   const [error, setError] = useState('')
 
-  const selectedPkg =
-    PACKAGES_CATALOG.find((item) => item.id === selectedId) ?? PACKAGES_CATALOG[0]
+  // Show the live names and prices; the built-in list is only a placeholder
+  // while they load.
+  useEffect(() => {
+    let active = true
+    fetchPackages()
+      .then(({ items }) => {
+        if (active && items.length > 0) setPackages(items)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
-  const clampedTravelers = Math.min(travelers, selectedPkg.available_slots)
-  const estimatedTotal = selectedPkg.price * clampedTravelers
+  const selectedPkg = packages.find((item) => item.slug === selectedSlug) ?? packages[0]
+  const estimatedTotal = selectedPkg.price * travelers
 
-  const handlePackageChange = (newId) => {
-    const nextPkg = PACKAGES_CATALOG.find((item) => item.id === newId) ?? PACKAGES_CATALOG[0]
-    setSelectedId(newId)
-    setTravelers((prev) => Math.min(prev, nextPkg.available_slots))
+  const handlePackageChange = (slug) => {
+    setSelectedSlug(slug)
     setError('')
   }
 
@@ -41,7 +52,7 @@ export function JourneyComposer() {
     const params = new URLSearchParams({
       destination: selectedPkg.destination,
       date: departureDate,
-      travelers: String(clampedTravelers),
+      travelers: String(travelers),
     })
     navigate(`/packages?${params.toString()}`)
   }
@@ -54,7 +65,7 @@ export function JourneyComposer() {
     setError('')
     const params = new URLSearchParams({
       date: departureDate,
-      travelers: String(clampedTravelers),
+      travelers: String(travelers),
     })
     navigate(`/book/${selectedPkg.slug}?${params.toString()}`)
   }
@@ -92,12 +103,12 @@ export function JourneyComposer() {
               <label className="tt-composer__control-field tt-composer__control-field--wide">
                 <span className="tt-composer__field-label">Selected Package</span>
                 <select
-                  value={selectedPkg.id}
+                  value={selectedPkg.slug}
                   onChange={(e) => handlePackageChange(e.target.value)}
                   className="tt-composer__input"
                 >
-                  {PACKAGES_CATALOG.map((pkg) => (
-                    <option key={pkg.id} value={pkg.id}>
+                  {packages.map((pkg) => (
+                    <option key={pkg.slug} value={pkg.slug}>
                       {pkg.destination} — {pkg.name} ({pkg.duration} · {formatINR(pkg.price)})
                     </option>
                   ))}
@@ -108,7 +119,7 @@ export function JourneyComposer() {
                 <span className="tt-composer__field-label">Departure Date</span>
                 <input
                   type="date"
-                  min={getTodayIsoDate()}
+                  min={getTomorrowIsoDate()}
                   value={departureDate}
                   onChange={(e) => {
                     setDepartureDate(e.target.value)
@@ -124,23 +135,19 @@ export function JourneyComposer() {
                   <button
                     type="button"
                     aria-label="Fewer travelers"
-                    disabled={clampedTravelers <= 1}
+                    disabled={travelers <= 1}
                     onClick={() => setTravelers((v) => Math.max(1, v - 1))}
                   >
                     <Minus size={15} strokeWidth={2} />
                   </button>
                   <span className="tt-composer__count-val" aria-live="polite">
-                    {clampedTravelers} {clampedTravelers === 1 ? 'Traveller' : 'Travellers'}
+                    {travelers} {travelers === 1 ? 'Traveller' : 'Travellers'}
                   </span>
                   <button
                     type="button"
                     aria-label="More travelers"
-                    disabled={clampedTravelers >= Math.min(12, selectedPkg.available_slots)}
-                    onClick={() =>
-                      setTravelers((v) =>
-                        Math.min(12, selectedPkg.available_slots, v + 1),
-                      )
-                    }
+                    disabled={travelers >= 12}
+                    onClick={() => setTravelers((v) => Math.min(12, v + 1))}
                   >
                     <Plus size={15} strokeWidth={2} />
                   </button>
@@ -161,14 +168,13 @@ export function JourneyComposer() {
                 <strong>{selectedPkg.name}</strong>
               </div>
               <div className="tt-composer__summary-item">
-                <span>Duration &amp; Availability</span>
+                <span>Duration</span>
                 <strong>
-                  <Calendar size={13} aria-hidden="true" /> {selectedPkg.duration} ·{' '}
-                  <Users size={13} aria-hidden="true" /> {selectedPkg.available_slots} slots open
+                  <Calendar size={13} aria-hidden="true" /> {selectedPkg.duration}
                 </strong>
               </div>
               <div className="tt-composer__summary-item">
-                <span>Estimated Package Total ({clampedTravelers} × {formatINR(selectedPkg.price)})</span>
+                <span>Estimated Package Total ({travelers} × {formatINR(selectedPkg.price)})</span>
                 <strong className="tt-composer__total-inr">
                   {formatINR(estimatedTotal)}
                 </strong>

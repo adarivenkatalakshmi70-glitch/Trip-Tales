@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Calendar, MapPin, Search, SlidersHorizontal, Users, Utensils } from 'lucide-react'
+import { ArrowRight, Calendar, MapPin, Search, SlidersHorizontal, Utensils } from 'lucide-react'
 import { EditorialImage } from '../components'
 import { DESTINATION_OPTIONS } from '../data/packagesCatalog'
 import { useGsapContext } from '../hooks'
@@ -388,32 +388,28 @@ export function PackagesPage() {
 
                   <p className="tt-pkg-card__desc">{pkg.description}</p>
 
-                  <p
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      fontSize: '0.73rem',
-                      color: 'var(--color-terracotta-deep)',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <Utensils size={12} aria-hidden="true" />
-                    <span>{pkg.mealPlan}</span>
-                  </p>
+                  {pkg.mealPlan && (
+                    <p
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        fontSize: '0.73rem',
+                        color: 'var(--color-terracotta-deep)',
+                        fontWeight: 500,
+                      }}
+                    >
+                      <Utensils size={12} aria-hidden="true" />
+                      <span>{pkg.mealPlan}</span>
+                    </p>
+                  )}
 
                   <div className="tt-pkg-card__footer">
                     <div>
                       <span className="tt-pkg-card__price">{formatINR(pkg.price)}</span>
                       <span className="tt-pkg-card__per">
                         {' '}
-                        / person ·{' '}
-                        <Users
-                          size={12}
-                          style={{ display: 'inline', verticalAlign: '-1px' }}
-                          aria-hidden="true"
-                        />{' '}
-                        {pkg.available_slots} slots
+                        / person
                       </span>
                     </div>
 

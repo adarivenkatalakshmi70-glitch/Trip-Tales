@@ -1,0 +1,170 @@
+[
+  {
+    "title": "Kashmir: Srinagar, Pahalgam, Gulmarg & Sonamarg",
+    "destination": "Kashmir",
+    "duration_days": 6,
+    "price": 42500,
+    "description": "Experience the full arc of Kashmir — from sunrise shikara glides on Dal Lake and Mughal gardens in Srinagar to Lidder riverside trails in Pahalgam, alpine meadows in Gulmarg, and Thajiwas views in Sonamarg."
+  },
+  {
+    "title": "Himachal Heritage: Shimla & Manali Cedar Trails",
+    "destination": "Himachal",
+    "duration_days": 6,
+    "price": 29500,
+    "description": "Trace Himachal’s quiet pine corridors from Mashobra and Shimla’s Mall Ridge through Kullu apple valleys to Old Manali’s cedar-framed stone retreats and Solang mountain bowls."
+  },
+  {
+    "title": "Spiti Valley: Sangla, Tabo, Key & Chandratal",
+    "destination": "Himachal",
+    "duration_days": 8,
+    "price": 44900,
+    "description": "Complete the classic Hindustan–Tibet highway loop through Kinnaur’s apple valleys into Spiti’s stark ochre canyons, 1,000-year-old Tabo frescoes, Key Monastery, and Chandratal Lake."
+  },
+  {
+    "title": "Ladakh: The High Indus Road, Nubra & Pangong",
+    "destination": "Ladakh",
+    "duration_days": 7,
+    "price": 48500,
+    "description": "Acclimatize safely for 48 hours in Leh’s earthen heritage stays before crossing Khardung La into Nubra’s silver sand dunes, Turtuk Balti hamlet, and Pangong Tso."
+  },
+  {
+    "title": "Meghalaya: Shillong, Cherrapunji & Dawki",
+    "destination": "Meghalaya",
+    "duration_days": 6,
+    "price": 34900,
+    "description": "Journey from Guwahati up to pine-scented Shillong, walk dramatic Laitlum canyon ridges, trek to Cherrapunji’s living root bridges in Nongriat, and float across Dawki’s crystal Umngot River."
+  },
+  {
+    "title": "Udaipur & Mewar Lakeside Retreats",
+    "destination": "Rajasthan",
+    "duration_days": 5,
+    "price": 38500,
+    "description": "Wake to mirror-still views across Lake Pichola from a restored sandstone haveli, glide past Jag Mandir at dusk, and explore Kumbhalgarh’s mountain fort walls."
+  },
+  {
+    "title": "Rajasthan Royal: Jaipur, Jodhpur & Jaisalmer",
+    "destination": "Rajasthan",
+    "duration_days": 6,
+    "price": 41200,
+    "description": "Journey across three iconic faces of Rajasthan — Jaipur’s scalloped Amber courtyards, Jodhpur’s blue old quarter beneath Mehrangarh, and Jaisalmer’s living golden fort and quiet Thar dunes."
+  },
+  {
+    "title": "Kerala: Munnar Tea Hills & Alleppey Backwaters",
+    "destination": "Kerala",
+    "duration_days": 6,
+    "price": 31500,
+    "description": "Begin among Fort Kochi’s sea-breeze merchant lanes, climb into Munnar’s emerald tea slopes, and drift through Alleppey’s palm canals aboard a private timber kettuvallam houseboat."
+  },
+  {
+    "title": "Munnar Mist Trails & Planter Bungalows",
+    "destination": "Kerala",
+    "duration_days": 4,
+    "price": 24500,
+    "description": "An unhurried 4-day Western Ghats escape staying inside a heritage tea-estate bungalow with guided shola birding trails, spice garden walks, and misty mountain views."
+  },
+  {
+    "title": "South Goa: Indo-Portuguese Courtyards & Quiet Coves",
+    "destination": "Goa",
+    "duration_days": 4,
+    "price": 23800,
+    "description": "Skip crowded party strips for South Goa’s crescent bays, Panjim’s pastel Latin Quarter, ferry rides to quiet Divar Island, and heritage Konkani coastal stays."
+  },
+  {
+    "title": "Sikkim & Darjeeling: Kanchenjunga Tea & Monasteries",
+    "destination": "Sikkim",
+    "duration_days": 7,
+    "price": 37400,
+    "description": "Designed especially for travellers from Kolkata & pan-India: ascend from Bagdogra to Gangtok’s Rumtek Monastery, Tsomgo’s glacial lake, Pelling skywalks, and Darjeeling’s first-flush tea estates."
+  },
+  {
+    "title": "Andaman Islands: Havelock, Neil & Emerald Reefs",
+    "destination": "Andaman",
+    "duration_days": 6,
+    "price": 43200,
+    "description": "Sail across the Andaman Sea on high-speed ferries from Port Blair’s historic Cellular Jail to Havelock’s Radhanagar Beach and Neil Island’s quiet natural coral bridge."
+  },
+  {
+    "title": "Uttarakhand: Rishikesh Ganga & Kumaon Lakes",
+    "destination": "Uttarakhand",
+    "duration_days": 6,
+    "price": 28900,
+    "description": "Pair spiritual twilight aarti beside the emerald Ganga in Rishikesh with quiet Himalayan pine ridges across Tehri, Nainital’s misty lakes, and Kumaon oak forests."
+  },
+  {
+    "title": "Singapore & Malaysia: Marina Bay & Kuala Lumpur",
+    "destination": "Singapore & Malaysia",
+    "duration_days": 7,
+    "price": 89500,
+    "description": "Combine Singapore’s futuristic Gardens by the Bay, Sentosa Island, and Little India flavours with Kuala Lumpur’s Petronas Skyline, Batu Caves, and Genting Highlands for an effortless Indian family or couple getaway."
+  },
+  {
+    "title": "Dubai & Abu Dhabi: Desert Horizon & Marina Lights",
+    "destination": "Dubai",
+    "duration_days": 5,
+    "price": 64500,
+    "description": "A crisp 5-day Dubai & Abu Dhabi itinerary built for Indian travellers — pairing Al Fahidi heritage creek walks and red-dune safaris with Burj Khalifa views, Marina dhow cruising, and Sheikh Zayed Grand Mosque."
+  },
+  {
+    "title": "Vietnam: Hanoi, Ha Long Bay & Hoi An Lanterns",
+    "destination": "Vietnam",
+    "duration_days": 7,
+    "price": 78900,
+    "description": "Sail past emerald limestone pillars in Ha Long Bay, glide along Trang An’s river caves in Ninh Binh, cross Da Nang’s Golden Bridge, and wander lantern-lit Hoi An."
+  },
+  {
+    "title": "Bali, Indonesia: Ubud Terraces & Nusa Penida",
+    "destination": "Bali",
+    "duration_days": 6,
+    "price": 72400,
+    "description": "Split your stay between Ubud’s emerald Tegallalang rice terraces and tranquil jungle villas, paired with Seminyak/Uluwatu sunsets and a full-day fast-boat crossing to Nusa Penida."
+  },
+  {
+    "title": "Thailand: Bangkok Temples & Krabi Limestone Bays",
+    "destination": "Thailand",
+    "duration_days": 6,
+    "price": 61800,
+    "description": "Skip generic package crowds by pairing Bangkok’s Chao Phraya riverfront and golden temples with Krabi’s dramatic Railay limestone cliffs and island-hopping lagoons."
+  },
+  {
+    "title": "Japan: Tokyo, Mt. Fuji, Kyoto & Nara Slow Journey",
+    "destination": "Japan",
+    "duration_days": 7,
+    "price": 154000,
+    "description": "Designed specifically for Indian travellers seeking depth over checklist rushes: ride the Shinkansen bullet train, gaze toward Mt. Fuji from Hakone, stay in historic Kyoto, and explore dawn temple gardens."
+  },
+  {
+    "title": "Switzerland: Lucerne, Interlaken & Zermatt Matterhorn",
+    "destination": "Switzerland",
+    "duration_days": 7,
+    "price": 198000,
+    "description": "Traverse Switzerland by panoramic Swiss Travel Pass — pairing Lucerne’s wooden Chapel Bridge and Mt. Titlis with Interlaken’s turquoise lakes, Jungfraujoch Top of Europe, and car-free Zermatt beneath the Matterhorn."
+  },
+  {
+    "title": "France & Italy: Paris, Florence, Rome & Amalfi",
+    "destination": "France & Italy",
+    "duration_days": 9,
+    "price": 224000,
+    "description": "Pair Parisian art and Eiffel twilight with Florence’s Renaissance piazzas, Rome’s Colosseum heritage, and a sunlit day along the Amalfi Coast — paced smoothly by high-speed rail."
+  },
+  {
+    "title": "Greece & Spain: Athens, Santorini & Barcelona",
+    "destination": "Greece & Spain",
+    "duration_days": 8,
+    "price": 186000,
+    "description": "Step onto Athens’ Acropolis, sail into Santorini’s volcanic caldera for Oia sunsets, and fly west to Barcelona’s Sagrada Família, Gothic Quarter, and Mediterranean coastline."
+  },
+  {
+    "title": "Central Europe: Amsterdam, Germany, Austria & Prague",
+    "destination": "Central Europe",
+    "duration_days": 9,
+    "price": 212000,
+    "description": "Discover Europe’s storybook heartland across four countries — gliding through Amsterdam’s ring canals, touring Bavaria’s fairytale Alps, pausing in Austria’s lakeside Hallstatt & imperial Vienna, and ending across Prague’s Charles Bridge."
+  },
+  {
+    "title": "UK & Grand Multi-Country Europe Tour",
+    "destination": "UK & Europe",
+    "duration_days": 12,
+    "price": 268000,
+    "description": "Our flagship multi-country European journey for Indian families and first-time explorers — linking London’s Thames landmarks and Eurostar to Paris, Amsterdam, the Rhine Valley, Swiss Alps, Venice, and Rome."
+  }
+]

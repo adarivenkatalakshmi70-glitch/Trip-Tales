@@ -1,14 +1,21 @@
-# Trip Tales - Booking APIs (W3) - Draft
+# Trip Tales - Booking APIs (W3)
 
-Uses the same base URL, reply format and token as the W2 APIs.
-All requests need: `Authorization: Token <token>`. No trailing slash.
+Uses the same base URL, reply format and token as the [W2 APIs](API-Documentation.md).
+All requests need `Authorization: Token <token>`. No trailing slash.
 
 ## Booking fields
 
-`booking_id`, `package_id`, `package_title`, `travel_date` (YYYY-MM-DD),
-`travelers_count`, `total_price`, `status`, `created_at`
-
-`status` is `Pending`, `Confirmed` or `Cancelled`.
+| Field | Meaning |
+| --- | --- |
+| `booking_id` | given by the server |
+| `package_id` | the package booked |
+| `package_name`, `destination` | from the package |
+| `traveler_name`, `traveler_email` | from the account that booked |
+| `travel_date` | `YYYY-MM-DD` |
+| `travelers_count` | 1 to 50 (the website offers up to 12) |
+| `total_price` | package price x travelers_count, set by the server |
+| `status` | `pending`, `confirmed` or `cancelled` |
+| `created_at` | when it was booked (UTC) |
 
 ## Create a booking
 
@@ -18,52 +25,41 @@ All requests need: `Authorization: Token <token>`. No trailing slash.
 {"package_id": 1, "travel_date": "2027-01-20", "travelers_count": 2}
 ```
 
-- `travel_date` must be after today
-- `travelers_count` is at least 1
-- Deleted packages cannot be booked
-- The server sets `total_price` (price x travelers_count) and `status` (Pending)
+- `travel_date` must be after today.
+- Deleted packages can't be booked.
+- The server sets `total_price` and `status` (`pending`). Values sent for them are ignored.
 
-Reply (201):
+Reply (201), message "Booking created", the booking in `data.booking`.
 
-```json
-{
-  "success": true,
-  "message": "Booking created",
-  "data": {
-    "booking": {
-      "booking_id": 1,
-      "package_id": 1,
-      "package_title": "Munnar Hills Getaway",
-      "travel_date": "2027-01-20",
-      "travelers_count": 2,
-      "total_price": 25000,
-      "status": "Pending",
-      "created_at": "2026-12-17T10:30:00Z"
-    }
-  }
-}
-```
-
-## Booking history
+## List bookings
 
 `GET /api/bookings`
 
-Users see their own bookings. Admins see all. Latest travel date first.
-The list is in `data.bookings`, with the same fields as above.
+Users see their own bookings and admins see all, latest travel date first. The list is in `data.bookings`. The website builds Booking History from this list.
+
+## One booking
+
+`GET /api/bookings/{booking_id}` (its owner or an admin)
+
+## Cancel a booking
+
+`PATCH /api/bookings/{booking_id}/cancel` (its owner)
+
+Only before the travel date. Cancelling twice gives 400.
 
 ## Update status
 
 `PATCH /api/bookings/{booking_id}/status` (admin)
 
 ```json
-{"status": "Confirmed"}
+{"status": "confirmed"}
 ```
 
-Reply (200): message "Status updated", booking in `data.booking`.
+Reply (200), message "Status updated", the booking in `data.booking`.
 
 ## Errors
 
 - 400 - missing or wrong input
 - 401 - not logged in or bad token
-- 403 - only admin can do this
-- 404 - booking not found
+- 403 - only an admin can do this
+- 404 - booking not found, or it belongs to someone else

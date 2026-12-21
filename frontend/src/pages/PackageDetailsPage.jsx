@@ -16,7 +16,6 @@ import {
   Moon,
   Plus,
   Sparkles,
-  Users,
   Utensils,
   X,
 } from 'lucide-react'
@@ -24,7 +23,7 @@ import { EditorialImage } from '../components'
 import { MOTION_EASE } from '../components/motion/motionPresets'
 import { useGsapContext } from '../hooks'
 import { fetchPackageById } from '../services/packageService'
-import { formatINR, getTodayIsoDate } from '../utils/formatters'
+import { formatINR, getTomorrowIsoDate } from '../utils/formatters'
 import './PackageDetailsPage.css'
 
 /**
@@ -49,7 +48,7 @@ function PackageDetailsContent({ id }) {
 
   const [travelDate, setTravelDate] = useState(searchParams.get('date') || '')
   const [travelers, setTravelers] = useState(
-    Math.max(1, Number(searchParams.get('travelers') || 2)),
+    Math.min(12, Math.max(1, Number(searchParams.get('travelers') || 2))),
   )
 
   useEffect(() => {
@@ -154,8 +153,6 @@ function PackageDetailsContent({ id }) {
 
   const activePhoto = galleryPhotos[activePhotoIndex] || galleryPhotos[0]
   const baseFare = pkg.price * travelers
-  const gst = Math.round(baseFare * 0.05)
-  const totalPayable = baseFare + gst
 
   return (
     <div ref={pageRef} className="tt-page tt-details-page">
@@ -184,14 +181,12 @@ function PackageDetailsContent({ id }) {
                 <Calendar size={15} strokeWidth={1.8} aria-hidden="true" />
                 {pkg.duration}
               </span>
-              <span>
-                <Users size={15} strokeWidth={1.8} aria-hidden="true" />
-                {pkg.available_slots} slots open
-              </span>
-              <span>
-                <Utensils size={15} strokeWidth={1.8} aria-hidden="true" />
-                {pkg.mealPlan}
-              </span>
+              {pkg.mealPlan && (
+                <span>
+                  <Utensils size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {pkg.mealPlan}
+                </span>
+              )}
             </div>
           </div>
 
@@ -263,129 +258,137 @@ function PackageDetailsContent({ id }) {
             <section className="tt-details-block">
               <h2>Overview &amp; Departures</h2>
               <p className="tt-details-desc">{pkg.description}</p>
-              <p className="tt-details-departures">
-                <strong>Recommended departures from:</strong>{' '}
-                {pkg.departureCities.join(' · ')}
-              </p>
+              {pkg.departureCities.length > 0 && (
+                <p className="tt-details-departures">
+                  <strong>Recommended departures from:</strong>{' '}
+                  {pkg.departureCities.join(' · ')}
+                </p>
+              )}
             </section>
 
-            <section className="tt-details-block">
-              <h2>Journey Highlights</h2>
-              <ul className="tt-highlights-list">
-                {pkg.highlights.map((item) => (
-                  <li key={item}>
-                    <Check size={16} strokeWidth={2} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {pkg.highlights.length > 0 && (
+              <section className="tt-details-block">
+                <h2>Journey Highlights</h2>
+                <ul className="tt-highlights-list">
+                  {pkg.highlights.map((item) => (
+                    <li key={item}>
+                      <Check size={16} strokeWidth={2} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-            <section className="tt-details-block">
-              <div className="tt-itinerary-header">
-                <h2>Detailed Day-by-Day Itinerary</h2>
-                <span>{pkg.duration}</span>
-              </div>
+            {pkg.itinerary.length > 0 && (
+              <section className="tt-details-block">
+                <div className="tt-itinerary-header">
+                  <h2>Detailed Day-by-Day Itinerary</h2>
+                  <span>{pkg.duration}</span>
+                </div>
 
-              <div className="tt-itinerary-list">
-                {pkg.itinerary.map((step) => (
-                  <article key={step.day} className="tt-itinerary-item tt-itinerary-item--rich">
-                    <div className="tt-itinerary-day-col">
-                      <span className="tt-itinerary-day">{step.day}</span>
-                      {step.overnight && (
-                        <span className="tt-itinerary-overnight">
-                          <Moon size={12} aria-hidden="true" /> {step.overnight}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="tt-itinerary-body">
-                      <h3>{step.title}</h3>
-
-                      <div className="tt-itinerary-schedule">
-                        {step.morning && (
-                          <p>
-                            <strong>Morning:</strong> {step.morning}
-                          </p>
-                        )}
-                        {step.afternoon && (
-                          <p>
-                            <strong>Afternoon:</strong> {step.afternoon}
-                          </p>
-                        )}
-                        {step.evening && (
-                          <p>
-                            <strong>Evening:</strong> {step.evening}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="tt-itinerary-logistics">
-                        {step.transport && (
-                          <span>
-                            <Car size={13} aria-hidden="true" />
-                            <span>
-                              <strong>Transport:</strong> {step.transport}
-                            </span>
-                          </span>
-                        )}
-                        {step.stay && (
-                          <span>
-                            <BedDouble size={13} aria-hidden="true" />
-                            <span>
-                              <strong>Stay:</strong> {step.stay}
-                            </span>
-                          </span>
-                        )}
-                        {step.meals && (
-                          <span>
-                            <Utensils size={13} aria-hidden="true" />
-                            <span>
-                              <strong>Meals:</strong> {step.meals}
-                            </span>
+                <div className="tt-itinerary-list">
+                  {pkg.itinerary.map((step) => (
+                    <article key={step.day} className="tt-itinerary-item tt-itinerary-item--rich">
+                      <div className="tt-itinerary-day-col">
+                        <span className="tt-itinerary-day">{step.day}</span>
+                        {step.overnight && (
+                          <span className="tt-itinerary-overnight">
+                            <Moon size={12} aria-hidden="true" /> {step.overnight}
                           </span>
                         )}
                       </div>
 
-                      {step.optional && step.optional !== 'None' && (
-                        <p className="tt-itinerary-optional">
-                          <Sparkles size={13} aria-hidden="true" />
-                          <span>
-                            <strong>Optional / Extra:</strong> {step.optional}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+                      <div className="tt-itinerary-body">
+                        <h3>{step.title}</h3>
 
-            <section className="tt-details-block tt-inclusions-grid">
-              <div className="tt-inc-card tt-inc-card--included">
-                <h3>What’s Included</h3>
-                <ul>
-                  {pkg.inclusions.map((inc) => (
-                    <li key={inc}>
-                      <Check size={15} strokeWidth={2} aria-hidden="true" />
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                        <div className="tt-itinerary-schedule">
+                          {step.morning && (
+                            <p>
+                              <strong>Morning:</strong> {step.morning}
+                            </p>
+                          )}
+                          {step.afternoon && (
+                            <p>
+                              <strong>Afternoon:</strong> {step.afternoon}
+                            </p>
+                          )}
+                          {step.evening && (
+                            <p>
+                              <strong>Evening:</strong> {step.evening}
+                            </p>
+                          )}
+                        </div>
 
-              <div className="tt-inc-card tt-inc-card--excluded">
-                <h3>Exclusions &amp; Extra Charges</h3>
-                <ul>
-                  {pkg.exclusions.map((exc) => (
-                    <li key={exc}>
-                      <X size={15} strokeWidth={2} aria-hidden="true" />
-                      <span>{exc}</span>
-                    </li>
+                        <div className="tt-itinerary-logistics">
+                          {step.transport && (
+                            <span>
+                              <Car size={13} aria-hidden="true" />
+                              <span>
+                                <strong>Transport:</strong> {step.transport}
+                              </span>
+                            </span>
+                          )}
+                          {step.stay && (
+                            <span>
+                              <BedDouble size={13} aria-hidden="true" />
+                              <span>
+                                <strong>Stay:</strong> {step.stay}
+                              </span>
+                            </span>
+                          )}
+                          {step.meals && (
+                            <span>
+                              <Utensils size={13} aria-hidden="true" />
+                              <span>
+                                <strong>Meals:</strong> {step.meals}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+
+                        {step.optional && step.optional !== 'None' && (
+                          <p className="tt-itinerary-optional">
+                            <Sparkles size={13} aria-hidden="true" />
+                            <span>
+                              <strong>Optional / Extra:</strong> {step.optional}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    </article>
                   ))}
-                </ul>
-              </div>
-            </section>
+                </div>
+              </section>
+            )}
+
+            {pkg.inclusions.length > 0 && (
+              <section className="tt-details-block tt-inclusions-grid">
+                <div className="tt-inc-card tt-inc-card--included">
+                  <h3>What’s Included</h3>
+                  <ul>
+                    {pkg.inclusions.map((inc) => (
+                      <li key={inc}>
+                        <Check size={15} strokeWidth={2} aria-hidden="true" />
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="tt-inc-card tt-inc-card--excluded">
+                  <h3>Exclusions &amp; Extra Charges</h3>
+                  <ul>
+                    {pkg.exclusions.map((exc) => (
+                      <li key={exc}>
+                        <X size={15} strokeWidth={2} aria-hidden="true" />
+                        <span>{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Sticky Reservation Panel */}
@@ -409,7 +412,7 @@ function PackageDetailsContent({ id }) {
                   <span className="tt-field__label">Preferred Departure Date</span>
                   <input
                     type="date"
-                    min={getTodayIsoDate()}
+                    min={getTomorrowIsoDate()}
                     value={travelDate}
                     onChange={(e) => setTravelDate(e.target.value)}
                     className="tt-input"
@@ -433,9 +436,9 @@ function PackageDetailsContent({ id }) {
                     <button
                       type="button"
                       aria-label="Increase travellers"
-                      disabled={travelers >= Math.min(12, pkg.available_slots)}
+                      disabled={travelers >= 12}
                       onClick={() =>
-                        setTravelers((n) => Math.min(12, pkg.available_slots, n + 1))
+                        setTravelers((n) => Math.min(12, n + 1))
                       }
                     >
                       <Plus size={15} />
@@ -451,25 +454,18 @@ function PackageDetailsContent({ id }) {
                   </span>
                   <span>{formatINR(baseFare)}</span>
                 </div>
-                <div>
-                  <span>GST (5%)</span>
-                  <span>{formatINR(gst)}</span>
-                </div>
                 <div className="is-total">
-                  <span>Estimated Total</span>
-                  <span>{formatINR(totalPayable)}</span>
+                  <span>Total (before 5% GST)</span>
+                  <span>{formatINR(baseFare)}</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 className="tt-btn tt-btn--primary tt-reserve-box__cta"
-                disabled={pkg.available_slots <= 0}
                 onClick={handleBookNow}
               >
-                <span>
-                  {pkg.available_slots > 0 ? 'Proceed to Book' : 'Sold Out'}
-                </span>
+                <span>Proceed to Book</span>
                 <ArrowRight size={16} strokeWidth={1.85} aria-hidden="true" />
               </button>
 

@@ -24,13 +24,21 @@ export function formatTravelDate(dateString) {
   }).format(date)
 }
 
-/**
- * Return today's date in YYYY-MM-DD for native date input min attributes.
- */
-export function getTodayIsoDate() {
-  const now = new Date()
+/** A date as YYYY-MM-DD in local time. */
+function isoDate(now) {
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+export function getTodayIsoDate() {
+  return isoDate(new Date())
+}
+
+/** The earliest date that can be booked: the server needs a future date. */
+export function getTomorrowIsoDate() {
+  const date = new Date()
+  date.setDate(date.getDate() + 1)
+  return isoDate(date)
 }

@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { SESSION_EXPIRED_EVENT } from '../services/apiClient'
 import {
   getStoredSession,
   loginUser,
@@ -8,31 +9,31 @@ import {
 import { AuthContext } from './authContextValue'
 
 /**
- * Provides traveler authentication state across all W4 routes.
+ * Provides authentication state to traveler and admin routes.
  */
 export function AuthProvider({ children }) {
-  const initialSession = useMemo(() => getStoredSession(), [])
-  const [user, setUser] = useState(initialSession?.user ?? null)
-  const [authMode, setAuthMode] = useState(
-    initialSession?.token?.startsWith('preview-token-') ? 'local-preview' : 'api',
-  )
+  const [user, setUser] = useState(() => getStoredSession()?.user ?? null)
+
+  useEffect(() => {
+    const signOut = () => setUser(null)
+    window.addEventListener(SESSION_EXPIRED_EVENT, signOut)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, signOut)
+  }, [])
 
   const login = useCallback(async (credentials) => {
     const result = await loginUser(credentials)
     setUser(result.user)
-    setAuthMode(result.mode)
     return result
   }, [])
 
   const register = useCallback(async (details) => {
     const result = await registerUser(details)
     setUser(result.user)
-    setAuthMode(result.mode)
     return result
   }, [])
 
-  const logout = useCallback(async () => {
-    await logoutUser()
+  const logout = useCallback(() => {
+    logoutUser()
     setUser(null)
   }, [])
 
@@ -40,12 +41,12 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       isAuthenticated: Boolean(user),
-      authMode,
+      isAdmin: user?.role === 'admin',
       login,
       register,
       logout,
     }),
-    [user, authMode, login, register, logout],
+    [user, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -5,19 +5,8 @@ import destKeralaImg from '../assets/dest-kerala.jpg'
 import { useAuth } from '../hooks'
 import './AuthPages.css'
 
-const INDIAN_HUBS = [
-  'Kolkata',
-  'New Delhi',
-  'Mumbai',
-  'Bengaluru',
-  'Hyderabad',
-  'Chennai',
-  'Pune',
-  'Ahmedabad',
-]
-
 /**
- * Traveler Registration page with editable demo defaults for Nirmalya Raja.
+ * Traveler Registration page for travellers.
  */
 export function RegisterPage() {
   const { register } = useAuth()
@@ -26,11 +15,9 @@ export function RegisterPage() {
   const redirectTarget = searchParams.get('redirect') || '/packages'
 
   const [form, setForm] = useState({
-    fullName: 'Nirmalya Raja',
-    username: 'nirmalya_travels',
-    email: 'work.nirmalyaraja@gmail.com',
-    phone: '9932218464',
-    city: 'Kolkata',
+    fullName: '',
+    email: '',
+    phone: '',
     password: '',
     confirmPassword: '',
   })
@@ -43,30 +30,13 @@ export function RegisterPage() {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  const clearDefaults = () => {
-    setForm({
-      fullName: '',
-      username: '',
-      email: '',
-      phone: '',
-      city: 'Kolkata',
-      password: '',
-      confirmPassword: '',
-    })
-    setFieldErrors({})
-    setSubmitError('')
-  }
-
   const validate = () => {
     const errs = {}
     if (!form.fullName.trim()) errs.fullName = 'Please enter your full name.'
-    if (form.username.trim().length < 3) {
-      errs.username = 'Username must be at least 3 characters.'
-    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       errs.email = 'Enter a valid email address.'
     }
-    if (form.phone.trim() && !/^[6-9]\d{9}$/.test(form.phone.trim())) {
+    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
       errs.phone = 'Enter a valid 10-digit Indian mobile number.'
     }
     if (form.password.length < 8) {
@@ -87,11 +57,9 @@ export function RegisterPage() {
     setSubmitting(true)
     try {
       await register({
-        fullName: form.fullName,
-        username: form.username,
-        email: form.email,
-        phone: form.phone,
-        city: form.city,
+        name: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
         password: form.password,
       })
       navigate(redirectTarget, { replace: true })
@@ -121,30 +89,11 @@ export function RegisterPage() {
 
           <div className="tt-auth-form-col">
             <div className="tt-auth-head">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-                <p className="tt-eyebrow-label" style={{ color: 'var(--color-terracotta-deep)' }}>
-                  New Traveller
-                </p>
-                <button
-                  type="button"
-                  onClick={clearDefaults}
-                  style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 600,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: 'var(--color-forest)',
-                    textDecoration: 'underline',
-                  }}
-                >
-                  Clear example values
-                </button>
-              </div>
-              <h1>Create your account</h1>
-              <p>
-                Editable example details are pre-filled below — replace any field with your
-                own information to register.
+              <p className="tt-eyebrow-label" style={{ color: 'var(--color-terracotta-deep)' }}>
+                New Traveller
               </p>
+              <h1>Create your account</h1>
+              <p>Enter your details to book journeys and track them in one place.</p>
             </div>
 
             {submitError && (
@@ -154,35 +103,20 @@ export function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="tt-auth-form" noValidate>
-              <div className="tt-auth-row">
-                <label className="tt-field">
-                  <span className="tt-field__label">Full Name</span>
-                  <input
-                    type="text"
-                    value={form.fullName}
-                    onChange={(e) => updateField('fullName', e.target.value)}
-                    placeholder="Your full name"
-                    className={`tt-input ${fieldErrors.fullName ? 'tt-input--error' : ''}`}
-                  />
-                  {fieldErrors.fullName && (
-                    <span className="tt-field__error">{fieldErrors.fullName}</span>
-                  )}
-                </label>
-
-                <label className="tt-field">
-                  <span className="tt-field__label">Username</span>
-                  <input
-                    type="text"
-                    value={form.username}
-                    onChange={(e) => updateField('username', e.target.value)}
-                    placeholder="Choose a username"
-                    className={`tt-input ${fieldErrors.username ? 'tt-input--error' : ''}`}
-                  />
-                  {fieldErrors.username && (
-                    <span className="tt-field__error">{fieldErrors.username}</span>
-                  )}
-                </label>
-              </div>
+              <label className="tt-field">
+                <span className="tt-field__label">Full Name</span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={form.fullName}
+                  onChange={(e) => updateField('fullName', e.target.value)}
+                  placeholder="Your full name"
+                  className={`tt-input ${fieldErrors.fullName ? 'tt-input--error' : ''}`}
+                />
+                {fieldErrors.fullName && (
+                  <span className="tt-field__error">{fieldErrors.fullName}</span>
+                )}
+              </label>
 
               <label className="tt-field">
                 <span className="tt-field__label">Email Address</span>
@@ -199,36 +133,20 @@ export function RegisterPage() {
                 )}
               </label>
 
-              <div className="tt-auth-row">
-                <label className="tt-field">
-                  <span className="tt-field__label">Mobile (+91)</span>
-                  <input
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => updateField('phone', e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className={`tt-input ${fieldErrors.phone ? 'tt-input--error' : ''}`}
-                  />
-                  {fieldErrors.phone && (
-                    <span className="tt-field__error">{fieldErrors.phone}</span>
-                  )}
-                </label>
-
-                <label className="tt-field">
-                  <span className="tt-field__label">Departure City</span>
-                  <select
-                    value={form.city}
-                    onChange={(e) => updateField('city', e.target.value)}
-                    className="tt-select"
-                  >
-                    {INDIAN_HUBS.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="tt-field">
+                <span className="tt-field__label">Mobile (+91)</span>
+                <input
+                  type="tel"
+                  autoComplete="tel-national"
+                  value={form.phone}
+                  onChange={(e) => updateField('phone', e.target.value)}
+                  placeholder="10-digit mobile number"
+                  className={`tt-input ${fieldErrors.phone ? 'tt-input--error' : ''}`}
+                />
+                {fieldErrors.phone && (
+                  <span className="tt-field__error">{fieldErrors.phone}</span>
+                )}
+              </label>
 
               <div className="tt-auth-row">
                 <label className="tt-field">

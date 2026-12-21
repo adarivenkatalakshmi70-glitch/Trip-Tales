@@ -19,7 +19,8 @@ const PRIMARY_LINKS = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const links = isAdmin ? [...PRIMARY_LINKS, { label: 'Admin', to: '/admin' }] : PRIMARY_LINKS
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -61,7 +62,7 @@ export function Navbar() {
         </Link>
 
         <nav className="tt-nav__links" aria-label="Primary Navigation">
-          {PRIMARY_LINKS.map((item) => {
+          {links.map((item) => {
             const active = isLinkActive(item.to)
             return (
               <Link
@@ -133,7 +134,7 @@ export function Navbar() {
           >
             <div className="tt-nav__drawer-inner tt-container">
               <div className="tt-nav__drawer-links">
-                {PRIMARY_LINKS.map((item) => (
+                {links.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}

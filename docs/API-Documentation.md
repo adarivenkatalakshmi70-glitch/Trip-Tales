@@ -258,13 +258,9 @@ Errors: 401, 403, 404.
 8. No pagination for now.
 9. There is no logout endpoint. The frontend deletes the token.
 
-## What each workstream needs to do
+## Bookings
 
-- **W1:** bookings need `travel_date`, `total_price` and `created_at`, as in the project document. The database has `total_amount` and `booking_date`, and no travel date.
-- **W3:** use the same reply format and token (`backend/trip_tales/api.py` has helpers). The title column is `package_name`, and statuses are stored in small letters. Add the booking URLs to `trip_tales/urls.py`. No new bookings for deleted packages, but old ones stay in history.
-- **W4:** send `Token`, not `Bearer`. No trailing slashes. Read `data.token`, `data.user` and `data.packages`, and use the field names in this file. Don't switch to sample data when the server answers 404.
-- **W4 and W3:** the traveler app calls booking history, single booking and cancel URLs that are not in any contract yet. Please agree on them.
-- **W5:** the admin app's calls already match this file.
+The booking endpoints are in [Booking-API.md](Booking-API.md). The traveler website and the admin dashboard use both files.
 
 ## Sign-off
 

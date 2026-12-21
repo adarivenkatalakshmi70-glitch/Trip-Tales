@@ -4,6 +4,8 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { useAuth } from '../hooks'
 import { fetchBookingHistory } from '../services/bookingService'
 import { formatINR, formatTravelDate } from '../utils/formatters'
+import './PackagesPage.css'
+import './PackageDetailsPage.css'
 import './BookingsPages.css'
 
 /**
@@ -164,7 +166,6 @@ export function BookingHistoryPage() {
                   <div className="tt-booking-card__meta">
                     <span>Booked on {formatTravelDate(item.bookingDate)}</span>
                     <span>Travel date: {formatTravelDate(item.travelDate)}</span>
-                    <span>Departure: {item.departureCity}</span>
                   </div>
                 </div>
 

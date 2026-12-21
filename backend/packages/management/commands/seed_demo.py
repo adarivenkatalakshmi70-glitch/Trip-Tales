@@ -5,7 +5,9 @@
 It is safe to run again: rows are updated, not duplicated. The demo password
 is read from DEMO_PASSWORD in .env.
 """
+import json
 import os
+from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -14,20 +16,11 @@ from django.db import transaction
 from packages.models import Package
 from users.models import User
 
-PACKAGES = [
-    ("Munnar Hills Getaway", "Munnar, Kerala", 4, 12500,
-     "Tea gardens, viewpoints and a guided nature walk."),
-    ("Goa Beach Break", "Goa", 3, 9800,
-     "North Goa beaches, Fort Aguada and an evening river cruise."),
-    ("Jaipur and Jaisalmer Heritage", "Jaipur and Jaisalmer, Rajasthan", 6, 28900,
-     "Forts, haveli stays and a camel safari in the Thar desert."),
-    ("Kashmir Valleys", "Srinagar and Gulmarg, Kashmir", 5, 34500,
-     "A shikara ride on Dal Lake and the Gulmarg gondola."),
-    ("Meghalaya Root Bridges", "Shillong and Cherrapunji, Meghalaya", 6, 31000,
-     "Living root bridges, limestone caves and the Umngot river."),
-    ("Ladakh High Passes", "Leh and Nubra, Ladakh", 7, 42000,
-     "Khardung La, Nubra Valley dunes and a night by Pangong Lake."),
-]
+# The same packages the website has photos and itineraries for. The website
+# matches them by title.
+PACKAGES = json.loads(
+    Path(__file__).with_name("seed_packages.json").read_text(encoding="utf-8")
+)
 
 ACCOUNTS = [
     ("admin@triptales.test", "Demo Admin", "9000000001", User.Role.ADMIN),
@@ -52,14 +45,14 @@ class Command(BaseCommand):
         if not password or len(password) < 8:
             raise CommandError("Set DEMO_PASSWORD (8 characters or more) in .env first.")
 
-        for title, destination, days, price, description in PACKAGES:
+        for package in PACKAGES:
             Package.objects.update_or_create(
-                package_name=title,
+                package_name=package["title"],
                 defaults={
-                    "destination": destination,
-                    "duration": days,
-                    "price": price,
-                    "description": description,
+                    "destination": package["destination"],
+                    "duration": package["duration_days"],
+                    "price": package["price"],
+                    "description": package["description"],
                     "available_slots": 20,
                     "is_active": True,
                 },

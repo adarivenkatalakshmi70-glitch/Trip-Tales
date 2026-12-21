@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, History, MapPin, Users } from 'lucide-react'
 import { useAuth } from '../hooks'
 import { cancelBooking, fetchUserBookings } from '../services/bookingService'
 import { formatINR, formatTravelDate } from '../utils/formatters'
+import './PackageDetailsPage.css'
 import './BookingsPages.css'
 
 const STATUS_TABS = [
@@ -175,11 +176,6 @@ export function MyBookingsPage() {
                     <span className={`tt-status-pill tt-status-pill--${booking.status}`}>
                       {booking.status}
                     </span>
-                    {booking.isLocalPreview && (
-                      <span className="tt-status-pill tt-status-pill--pending">
-                        Local Demo Request
-                      </span>
-                    )}
                   </div>
 
                   <h2>
@@ -209,7 +205,7 @@ export function MyBookingsPage() {
                   </span>
 
                   <div className="tt-booking-card__actions">
-                    {(booking.status === 'pending' || booking.status === 'confirmed') && (
+                    {booking.canCancel && (
                       <button
                         type="button"
                         className="tt-btn tt-btn--outline"

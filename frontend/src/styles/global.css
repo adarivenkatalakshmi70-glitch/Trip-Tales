@@ -170,6 +170,23 @@ video {
     transform var(--duration-fast) ease;
 }
 
+.tt-btn--sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.6875rem;
+}
+
+.tt-btn--danger {
+  background-color: var(--color-status-cancelled-bg);
+  border-color: rgba(132, 49, 35, 0.32);
+  color: var(--color-status-cancelled-fg);
+}
+
+.tt-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-status-cancelled-fg);
+  border-color: var(--color-status-cancelled-fg);
+  color: var(--color-cream);
+}
+
 .tt-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;

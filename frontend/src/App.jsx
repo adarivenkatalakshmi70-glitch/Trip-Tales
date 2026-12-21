@@ -1,5 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AdminLayout } from './components/admin/AdminLayout'
+import { AdminRouteGuard } from './components/admin/AdminRouteGuard'
 import { AppProviders, SiteLayout } from './components'
 import { HomePage } from './pages/HomePage'
 
@@ -27,6 +29,18 @@ const BookingHistoryPage = lazy(() =>
 const BookingStatusPage = lazy(() =>
   import('./pages/BookingStatusPage').then((m) => ({ default: m.BookingStatusPage })),
 )
+const AdminLoginPage = lazy(() =>
+  import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })),
+)
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+)
+const AdminPackagesPage = lazy(() =>
+  import('./pages/admin/AdminPackagesPage').then((m) => ({ default: m.AdminPackagesPage })),
+)
+const AdminBookingsPage = lazy(() =>
+  import('./pages/admin/AdminBookingsPage').then((m) => ({ default: m.AdminBookingsPage })),
+)
 
 function RouteFallback() {
   return (
@@ -39,7 +53,7 @@ function RouteFallback() {
 }
 
 /**
- * Root Trip Tales India application router covering all W4 traveler workflows.
+ * Root Trip Tales India application router for the traveller site and the admin desk.
  */
 function App() {
   return (
@@ -47,6 +61,14 @@ function App() {
       <BrowserRouter>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route element={<AdminRouteGuard />}>
+              <Route element={<AdminLayout />}>
+                <Route path="/admin" element={<AdminDashboardPage />} />
+                <Route path="/admin/packages" element={<AdminPackagesPage />} />
+                <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+              </Route>
+            </Route>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/packages" element={<PackagesPage />} />

@@ -8,7 +8,7 @@ const STANDARD_DOMESTIC_INCLUSIONS = [
 ]
 
 const STANDARD_DOMESTIC_EXCLUSIONS = [
-  '5% GST on total package billing (shown transparently at checkout)',
+  '5% GST on total package billing (not part of the online total)',
   'Domestic airfare or train tickets to/from arrival hub',
   'Monument entry tickets, ropeways, pony rides, adventure sports & optional excursions',
   'Personal expenses, tips, laundry, and travel insurance',
