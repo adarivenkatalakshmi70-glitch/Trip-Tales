@@ -5,7 +5,7 @@ All requests need: `Authorization: Token <token>`. No trailing slash.
 
 ## Booking fields
 
-`booking_id`, `package_id`, `package_title`, `travel_date` (YYYY-MM-DD),
+`booking_id`, `package_id`, `package_name`, `travel_date` (YYYY-MM-DD),
 `travelers_count`, `total_price`, `status`, `created_at`
 
 `status` is `Pending`, `Confirmed` or `Cancelled`.
@@ -33,7 +33,7 @@ Reply (201):
     "booking": {
       "booking_id": 1,
       "package_id": 1,
-      "package_title": "Munnar Hills Getaway",
+      "package_name": "Munnar Hills Getaway",
       "travel_date": "2027-01-20",
       "travelers_count": 2,
       "total_price": 25000,
