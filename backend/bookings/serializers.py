@@ -9,12 +9,12 @@ class BookingSerializer(serializers.ModelSerializer):
     # Only active (not deleted) packages can be booked
     package_id = serializers.PrimaryKeyRelatedField(
         source="package", queryset=Package.objects.filter(is_active=True))
-    package_title = serializers.CharField(source="package.title", read_only=True)
+    package_name = serializers.CharField(source="package.package_name", read_only=True)
     travelers_count = serializers.IntegerField(min_value=1)
 
     class Meta:
         model = Booking
-        fields = ["booking_id", "package_id", "package_title", "travel_date",
+        fields = ["booking_id", "package_id", "package_name", "travel_date",
                   "travelers_count", "total_price", "status", "created_at"]
         read_only_fields = ["total_price", "status", "created_at"]
 
