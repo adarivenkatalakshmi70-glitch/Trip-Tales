@@ -1,27 +1,55 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, LogOut, Menu, User, X } from 'lucide-react'
-import { useAuth, useSmoothScroll } from '../../hooks'
+import {
+  Bookmark,
+  ChevronDown,
+  History,
+  LogOut,
+  Menu,
+  Scale,
+  Ticket,
+  User,
+  X,
+} from 'lucide-react'
+import { useAuth, useCompare, usePreferences, useSmoothScroll, useWishlist } from '../../hooks'
 import { MOTION_EASE, SPRING_PRESETS } from '../motion/motionPresets'
+import { PreferencesPopover } from './PreferencesPopover'
 import './Navbar.css'
 
 const PRIMARY_LINKS = [
-  { label: 'Explore Journeys', to: '/packages' },
-  { label: 'India', to: '/packages?region=india' },
-  { label: 'International', to: '/packages?region=international' },
-  { label: 'My Bookings', to: '/bookings' },
+  { key: 'nav.destinations', label: 'Explore Destinations', to: '/destinations' },
+  { key: 'nav.packages', label: 'Packages', to: '/packages' },
+  { key: 'nav.planner', label: 'Trip Planner', to: '/planner' },
+  { key: 'nav.bookings', label: 'Bookings', to: '/bookings' },
 ]
 
 /**
- * Editorial light-cream navigation bar shared across all W4 traveler routes.
+ * Clean, calm editorial navigation bar with visible Login/Sign Up when logged out
+ * and structured Account menu when authenticated.
  */
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [mobileOpenRoute, setMobileOpenRoute] = useState(null)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const accountRef = useRef(null)
+
   const { user, isAuthenticated, logout } = useAuth()
+  const { totalCount } = useWishlist()
+  const { compareCount } = useCompare()
+  const { t } = usePreferences()
   const location = useLocation()
   const navigate = useNavigate()
+
+  const routeKey = `${location.pathname}${location.search}`
+  const mobileOpen = mobileOpenRoute === routeKey
+  const setMobileOpen = (updater) => {
+    setMobileOpenRoute((prev) => {
+      const currentlyOpen = prev === routeKey
+      const nextOpen = typeof updater === 'function' ? updater(currentlyOpen) : updater
+      return nextOpen ? routeKey : null
+    })
+  }
 
   useSmoothScroll(({ scroll }) => {
     const next = scroll > 32
@@ -35,24 +63,50 @@ export function Navbar() {
     }
   }, [mobileOpen])
 
-  const isLinkActive = (to) => {
-    if (to === '/packages') {
-      return location.pathname === '/packages' && !location.search.includes('region=')
+  useEffect(() => {
+    if (!accountOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setAccountOpen(false)
     }
-    if (to.includes('?')) {
-      return `${location.pathname}${location.search}` === to
+    const onClickOutside = (event) => {
+      if (accountRef.current && !accountRef.current.contains(event.target)) {
+        setAccountOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onClickOutside)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onClickOutside)
+    }
+  }, [accountOpen])
+
+  const isLinkActive = (to) => {
+    if (to === '/destinations') {
+      return (
+        location.pathname.startsWith('/destinations') ||
+        location.pathname.startsWith('/attractions')
+      )
+    }
+    if (to === '/packages') {
+      return location.pathname.startsWith('/packages') || location.pathname === '/compare'
     }
     return location.pathname.startsWith(to)
   }
 
   const handleLogout = async () => {
     setMobileOpen(false)
+    setAccountOpen(false)
     await logout()
     navigate('/')
   }
 
+  const displayFirstName =
+    (user?.name || user?.full_name)?.split(' ')[0] || user?.email?.split('@')[0] || 'Account'
+
   return (
-    <header className={`tt-nav ${isScrolled ? 'tt-nav--scrolled' : ''}`}>
+    <>
+      <header className={`tt-nav ${isScrolled ? 'tt-nav--scrolled' : ''}`}>
       <div className="tt-nav__inner tt-container">
         <Link to="/" className="tt-nav__brand" aria-label="Trip Tales India Home">
           <span className="tt-nav__dot" aria-hidden="true" />
@@ -69,44 +123,100 @@ export function Navbar() {
                 to={item.to}
                 className={`tt-nav__link ${active ? 'is-active' : ''}`}
               >
-                {item.label}
+                {t(item.key, item.label)}
               </Link>
             )
           })}
         </nav>
 
         <div className="tt-nav__actions">
+          <PreferencesPopover />
+
+          <Link
+            to="/saved"
+            className={`tt-nav__saved ${location.pathname === '/saved' ? 'is-active' : ''}`}
+            aria-label="Saved destinations and attractions"
+            title="Saved Wishlist"
+          >
+            <Bookmark
+              size={14}
+              strokeWidth={1.85}
+              fill={totalCount > 0 ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+            {totalCount > 0 && <span className="tt-nav__saved-dot" aria-hidden="true" />}
+          </Link>
+
           {isAuthenticated ? (
-            <div className="tt-nav__auth-group">
-              <NavLink
-                to="/bookings/history"
-                className={({ isActive }) =>
-                  `tt-nav__user-link ${isActive ? 'is-active' : ''}`
-                }
-              >
-                <User size={14} strokeWidth={1.85} aria-hidden="true" />
-                <span>{user?.full_name?.split(' ')[0] || user?.username}</span>
-              </NavLink>
+            <div ref={accountRef} className="tt-nav__account-wrap">
               <button
                 type="button"
-                className="tt-nav__signout"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                title="Sign out"
+                onClick={() => setAccountOpen((v) => !v)}
+                aria-expanded={accountOpen}
+                className={`tt-nav__account-btn ${accountOpen ? 'is-open' : ''}`}
               >
-                <LogOut size={15} strokeWidth={1.75} aria-hidden="true" />
+                <User size={14} strokeWidth={1.85} aria-hidden="true" />
+                <span>{displayFirstName}</span>
+                <ChevronDown size={13} strokeWidth={1.85} aria-hidden="true" />
               </button>
+
+              <AnimatePresence>
+                {accountOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: MOTION_EASE }}
+                    className="tt-nav__account-menu"
+                  >
+                    <div className="tt-nav__account-head">
+                      <strong>{user?.name || user?.full_name || 'Traveler'}</strong>
+                      <span>{user?.email || 'Traveler Account'}</span>
+                    </div>
+
+                    <div className="tt-nav__account-list">
+                      <Link to="/bookings" onClick={() => setAccountOpen(false)}>
+                        <Ticket size={14} />
+                        <span>My Bookings</span>
+                      </Link>
+                      <Link to="/bookings/history" onClick={() => setAccountOpen(false)}>
+                        <History size={14} />
+                        <span>Booking History</span>
+                      </Link>
+                      <Link to="/saved" onClick={() => setAccountOpen(false)}>
+                        <Bookmark size={14} />
+                        <span>Saved Wishlist</span>
+                      </Link>
+                      {compareCount > 0 && (
+                        <Link to="/compare" onClick={() => setAccountOpen(false)}>
+                          <Scale size={14} />
+                          <span>Compare Journeys</span>
+                        </Link>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="tt-nav__account-logout"
+                      onClick={handleLogout}
+                    >
+                      <LogOut size={14} />
+                      <span>Sign Out</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
-            <Link to="/login" className="tt-nav__signin">
-              Sign in
-            </Link>
+            <div className="tt-nav__guest-actions">
+              <Link to="/login" className="tt-nav__signin">
+                {t('nav.login', 'Login')}
+              </Link>
+              <Link to="/register" className="tt-nav__cta">
+                <span>{t('nav.signup', 'Sign Up')}</span>
+              </Link>
+            </div>
           )}
-
-          <Link to="/packages" className="tt-nav__cta">
-            <span>Plan a Trip</span>
-            <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
-          </Link>
 
           <motion.button
             type="button"
@@ -121,6 +231,7 @@ export function Navbar() {
           </motion.button>
         </div>
       </div>
+      </header>
 
       <AnimatePresence>
         {mobileOpen && (
@@ -137,12 +248,19 @@ export function Navbar() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="tt-nav__drawer-link"
+                    className={`tt-nav__drawer-link ${isLinkActive(item.to) ? 'is-active' : ''}`}
                     onClick={() => setMobileOpen(false)}
                   >
-                    {item.label}
+                    {t(item.key, item.label)}
                   </Link>
                 ))}
+                <Link
+                  to="/saved"
+                  className="tt-nav__drawer-link"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {t('nav.saved', 'Saved Wishlist')}
+                </Link>
                 <Link
                   to="/bookings/history"
                   className="tt-nav__drawer-link"
@@ -152,15 +270,25 @@ export function Navbar() {
                 </Link>
               </div>
 
+              <PreferencesPopover inlineMode />
+
               <div className="tt-nav__drawer-actions">
                 {isAuthenticated ? (
-                  <button
-                    type="button"
-                    className="tt-btn tt-btn--outline"
-                    onClick={handleLogout}
-                  >
-                    Sign out ({user?.username})
-                  </button>
+                  <div className="tt-nav__drawer-auth-info">
+                    <p>
+                      Signed in as{' '}
+                      <strong>
+                        {user?.name || user?.full_name || user?.username || user?.email || 'Traveler'}
+                      </strong>
+                    </p>
+                    <button
+                      type="button"
+                      className="tt-btn tt-btn--outline"
+                      onClick={handleLogout}
+                    >
+                      Sign Out
+                    </button>
+                  </div>
                 ) : (
                   <div className="tt-nav__drawer-auth-row">
                     <Link
@@ -168,14 +296,14 @@ export function Navbar() {
                       className="tt-btn tt-btn--outline"
                       onClick={() => setMobileOpen(false)}
                     >
-                      Sign in
+                      Login
                     </Link>
                     <Link
                       to="/register"
                       className="tt-btn tt-btn--primary"
                       onClick={() => setMobileOpen(false)}
                     >
-                      Register
+                      Sign Up
                     </Link>
                   </div>
                 )}
@@ -184,6 +312,6 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   )
 }

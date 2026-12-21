@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AUTH_CLEARED_EVENT } from '../services/apiClient'
 import {
   getStoredSession,
   loginUser,
@@ -8,26 +9,32 @@ import {
 import { AuthContext } from './authContextValue'
 
 /**
- * Provides traveler authentication state across all W4 routes.
+ * Provides traveler authentication state synchronized with W2 token sessions.
  */
 export function AuthProvider({ children }) {
-  const initialSession = useMemo(() => getStoredSession(), [])
-  const [user, setUser] = useState(initialSession?.user ?? null)
-  const [authMode, setAuthMode] = useState(
-    initialSession?.token?.startsWith('preview-token-') ? 'local-preview' : 'api',
-  )
+  const [user, setUser] = useState(() => getStoredSession()?.user ?? null)
+
+  useEffect(() => {
+    const handleAuthCleared = () => {
+      setUser(null)
+    }
+    window.addEventListener(AUTH_CLEARED_EVENT, handleAuthCleared)
+    return () => {
+      window.removeEventListener(AUTH_CLEARED_EVENT, handleAuthCleared)
+    }
+  }, [])
 
   const login = useCallback(async (credentials) => {
     const result = await loginUser(credentials)
     setUser(result.user)
-    setAuthMode(result.mode)
     return result
   }, [])
 
   const register = useCallback(async (details) => {
     const result = await registerUser(details)
-    setUser(result.user)
-    setAuthMode(result.mode)
+    if (result.token && result.user) {
+      setUser(result.user)
+    }
     return result
   }, [])
 
@@ -40,12 +47,12 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       isAuthenticated: Boolean(user),
-      authMode,
+      authMode: 'api',
       login,
       register,
       logout,
     }),
-    [user, authMode, login, register, logout],
+    [user, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

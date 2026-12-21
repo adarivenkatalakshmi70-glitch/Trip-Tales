@@ -27,7 +27,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Skyline botanicals, heritage quarters & coastal islands',
     description:
       'Combine Singapore’s futuristic Gardens by the Bay, Sentosa Island, and Little India flavours with Kuala Lumpur’s Petronas Skyline, Batu Caves, and Genting Highlands for an effortless Indian family or couple getaway.',
-    price: 89500,
+    price: 68500,
     duration: '7 Days / 6 Nights',
     durationDays: 7,
     available_slots: 12,
@@ -152,7 +152,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Golden desert sunsets, dhow sails & architectural icons',
     description:
       'A crisp 5-day Dubai & Abu Dhabi itinerary built for Indian travellers — pairing Al Fahidi heritage creek walks and red-dune safaris with Burj Khalifa views, Marina dhow cruising, and Sheikh Zayed Grand Mosque.',
-    price: 64500,
+    price: 49500,
     duration: '5 Days / 4 Nights',
     durationDays: 5,
     available_slots: 16,
@@ -252,7 +252,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Limestone karsts, lantern alleys & limestone rivers',
     description:
       'Sail past emerald limestone pillars in Ha Long Bay, glide along Trang An’s river caves in Ninh Binh, cross Da Nang’s Golden Bridge, and wander lantern-lit Hoi An.',
-    price: 78900,
+    price: 58500,
     duration: '7 Days / 6 Nights',
     durationDays: 7,
     available_slots: 10,
@@ -381,7 +381,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Emerald rice steps, cliff temples & Indian Ocean light',
     description:
       'Split your stay between Ubud’s emerald Tegallalang rice terraces and tranquil jungle villas, paired with Seminyak/Uluwatu sunsets and a full-day fast-boat crossing to Nusa Penida.',
-    price: 72400,
+    price: 48900,
     duration: '6 Days / 5 Nights',
     durationDays: 6,
     available_slots: 12,
@@ -494,7 +494,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Gilded river spires, emerald bays & warm Thai hospitality',
     description:
       'Skip generic package crowds by pairing Bangkok’s Chao Phraya riverfront and golden temples with Krabi’s dramatic Railay limestone cliffs and island-hopping lagoons.',
-    price: 61800,
+    price: 42500,
     duration: '6 Days / 5 Nights',
     durationDays: 6,
     available_slots: 14,
@@ -612,7 +612,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Shinkansen poise, machiya lanes & seasonal foliage',
     description:
       'Designed specifically for Indian travellers seeking depth over checklist rushes: ride the Shinkansen bullet train, gaze toward Mt. Fuji from Hakone, stay in historic Kyoto, and explore dawn temple gardens.',
-    price: 154000,
+    price: 142000,
     duration: '7 Days / 6 Nights',
     durationDays: 7,
     available_slots: 8,
@@ -739,7 +739,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Panoramic alpine trains, emerald lakes & glacier peaks',
     description:
       'Traverse Switzerland by panoramic Swiss Travel Pass — pairing Lucerne’s wooden Chapel Bridge and Mt. Titlis with Interlaken’s turquoise lakes, Jungfraujoch Top of Europe, and car-free Zermatt beneath the Matterhorn.',
-    price: 198000,
+    price: 176000,
     duration: '7 Days / 6 Nights',
     durationDays: 7,
     available_slots: 10,
@@ -866,7 +866,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Seine boulevards, Renaissance stone & lemon-cliff coasts',
     description:
       'Pair Parisian art and Eiffel twilight with Florence’s Renaissance piazzas, Rome’s Colosseum heritage, and a sunlit day along the Amalfi Coast — paced smoothly by high-speed rail.',
-    price: 224000,
+    price: 194000,
     duration: '9 Days / 8 Nights',
     durationDays: 9,
     available_slots: 10,
@@ -1015,7 +1015,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Aegean whitewashed cliffs & Gaudí’s sunlit stone',
     description:
       'Step onto Athens’ Acropolis, sail into Santorini’s volcanic caldera for Oia sunsets, and fly west to Barcelona’s Sagrada Família, Gothic Quarter, and Mediterranean coastline.',
-    price: 186000,
+    price: 162000,
     duration: '8 Days / 7 Nights',
     durationDays: 8,
     available_slots: 10,
@@ -1152,7 +1152,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Canal gables, Bavarian castles, Alpine lakes & Prague spires',
     description:
       'Discover Europe’s storybook heartland across four countries — gliding through Amsterdam’s ring canals, touring Bavaria’s fairytale Alps, pausing in Austria’s lakeside Hallstatt & imperial Vienna, and ending across Prague’s Charles Bridge.',
-    price: 212000,
+    price: 178000,
     duration: '9 Days / 8 Nights',
     durationDays: 9,
     available_slots: 10,
@@ -1302,7 +1302,7 @@ export const INTERNATIONAL_PACKAGES = [
     epithet: 'Eight countries across one seamless classic European arc',
     description:
       'Our flagship multi-country European journey for Indian families and first-time explorers — linking London’s Thames landmarks and Eurostar to Paris, Amsterdam, the Rhine Valley, Swiss Alps, Venice, and Rome.',
-    price: 268000,
+    price: 228000,
     duration: '12 Days / 11 Nights',
     durationDays: 12,
     available_slots: 12,
