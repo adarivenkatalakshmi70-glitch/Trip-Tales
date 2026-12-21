@@ -13,6 +13,15 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.TRAVELER,
     )
+    phone = models.CharField(max_length=16, blank=True)
+
+    def save(self, *args, **kwargs):
+        # Emails are stored in small letters so that login ignores capitals.
+        self.email = (self.email or "").strip().lower()
+        # Accounts made with createsuperuser are admins in the API too.
+        if self._state.adding and self.is_superuser:
+            self.role = self.Role.ADMIN
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.username

@@ -18,6 +18,7 @@ Django password hash, never a plaintext password.
 | `email` | `VARCHAR(254)` | Unique, not null | Project requirement |
 | `password` | `VARCHAR(128)` | Not null | Django-encoded password hash |
 | `role` | `VARCHAR(10)` | Not null | `traveler` or `admin`; defaults to `traveler` |
+| `phone` | `VARCHAR(16)` | Not null, may be blank | 10 to 15 digits, optional `+` |
 | `date_joined` | `DATETIME(6)` | Not null | Inherited from `AbstractUser` |
 
 `AbstractUser` also provides `first_name`, `last_name`, `is_active`, `is_staff`,
@@ -38,6 +39,7 @@ controlled by `is_staff` and `is_superuser`.
 | `available_slots` | `INT UNSIGNED` | Not null | Defaults to `0` |
 | `image` | `VARCHAR(100)` | Nullable/blank allowed | Relative upload path under `packages/` |
 | `is_active` | `TINYINT(1)` | Not null | Defaults to `1` |
+| `created_at` | `DATETIME(6)` | Not null | Set when the package is added |
 
 ## `bookings_booking`
 
@@ -64,7 +66,7 @@ and positive traveler counts. Django migrations under each app are the
 authoritative schema changes; generate and apply them with:
 
 ```powershell
-python manage.py makemigrations
+cd backend
 python manage.py migrate
 ```
 

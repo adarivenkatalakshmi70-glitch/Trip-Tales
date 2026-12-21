@@ -51,7 +51,7 @@ After register or login you get a token. Send it in the header for anything that
 Authorization: Token <token>
 ```
 
-Note that it is `Token`, not `Bearer`. If the token is wrong, you get 401 even on pages that don't need login, so delete it and ask the user to log in again. For logout, the frontend just deletes the token.
+Note that it is `Token`, not `Bearer`. If the token is wrong, you get 401 even on pages that don't need login, so delete it and ask the user to log in again. Register and login are the exception: they ignore the header, so an old token can't block signing in. For logout, the frontend just deletes the token.
 
 There are two roles, `user` and `admin`. The backend checks the role for every admin request. Hiding the admin page in React is not enough.
 
@@ -262,3 +262,19 @@ Errors: 401, 403, 404.
 6. Error replies use `success`, `message` and `errors`.
 7. Registering also logs you in.
 8. No pagination for now.
+
+## How the API maps to the W1 database
+
+| API name | Database column |
+| --- | --- |
+| `user_id` | `users_user.id` |
+| `name` | `users_user.first_name` |
+| `phone` | `users_user.phone` (added by W2) |
+| role `user` | `users_user.role` = `traveler` |
+| `package_id` | `packages_package.id` |
+| `title` | `packages_package.package_name` |
+| `duration_days` | `packages_package.duration` |
+| `created_at` | `packages_package.created_at` (added by W2) |
+| delete | sets `packages_package.is_active` to false |
+
+`available_slots` and `image` exist in the database but are not in the API yet (point 1 above).

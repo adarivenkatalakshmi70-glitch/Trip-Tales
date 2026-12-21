@@ -1,6 +1,7 @@
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 
 class Package(models.Model):
@@ -19,6 +20,7 @@ class Package(models.Model):
     available_slots = models.PositiveIntegerField(default=0)
     image = models.ImageField(upload_to="packages/", blank=True)
     is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     class Meta:
         ordering = ("package_name",)

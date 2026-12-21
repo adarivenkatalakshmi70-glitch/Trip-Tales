@@ -7,7 +7,7 @@ from .models import User
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
     fieldsets = DjangoUserAdmin.fieldsets + (
-        ("Trip Tales", {"fields": ("role",)}),
+        ("Trip Tales", {"fields": ("role", "phone")}),
     )
     add_fieldsets = DjangoUserAdmin.add_fieldsets + (
         ("Trip Tales", {"fields": ("email", "role")}),
