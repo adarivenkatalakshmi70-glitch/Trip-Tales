@@ -19,19 +19,27 @@ Create the `trip_tales` database (`utf8mb4`) in MySQL, then:
 
 ```powershell
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo
 python manage.py runserver
 ```
 
-`createsuperuser` makes the admin account. You log in to the API with its email.
+Before `seed_demo`, set `DEMO_PASSWORD` in `.env`. It adds 6 sample packages,
+`admin@triptales.test` and `traveler@triptales.test`, both with that password.
+Run it only on a development database. For your own admin account use
+`python manage.py createsuperuser`.
 
 ## Tests
 
 ```powershell
-python manage.py test users packages
+pip install -r requirements-dev.txt
+pytest
 ```
 
 The MySQL user needs rights on `test_trip_tales` as well.
+
+To check a running server with Postman, import
+`docs/postman/Trip-Tales-W2.postman_collection.json`, set the `demoPassword`
+variable to your `DEMO_PASSWORD`, and run the whole collection.
 
 ## Not connected yet
 

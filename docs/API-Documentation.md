@@ -1,6 +1,6 @@
 # Trip Tales - Login and Package APIs (W2)
 
-This is my first draft of the APIs for W2. Please go through it and tell me if anything should change, especially the points at the end.
+Version 1.0, proposed for freeze. W2's endpoints below are built and tested. Please check the decisions at the end and sign the table. After everyone has signed, a change to a field name or URL needs the team's agreement.
 
 ## Common things
 
@@ -246,22 +246,35 @@ We only hide the package, so old bookings don't break.
 
 Errors: 401, 403, 404.
 
-## Notes for the team
+## Decisions to confirm
 
-- W1: we log in with email, and users need a `role`. If an admin is made with `createsuperuser`, the role should be `admin`. Packages need an `is_active` column (true by default).
-- W3: please use the same reply format and token. Don't allow new bookings for deleted packages, but still show old ones in history. `total_price` = `price` x `travelers_count`.
-- W4 and W5: you can make dummy data with these field names. Keep the backend URL in one place inside `services/`.
-
-## Points to decide
-
-1. The README also mentions available slots and a package image. I left them out for now.
-2. Price is per person, in rupees, sent as a number. With a number, React can sort, compare and show totals without converting text first. Django sends decimals as text by default, so we will have to change that setting.
-3. I added `GET /api/packages/{id}`, which isn't in the project document. The Package Details page needs one package. If someone refreshes that page or opens its link directly, we only have the id, and loading the whole list to find one package is wasteful.
-4. Delete only hides the package. Bookings are linked to packages, so erasing one would either be blocked by the database or take people's booking history with it. There is no restore yet because we were only asked for add, edit and delete. We can add it later if needed.
-5. Login is with email and password, using a token. No username.
+1. Packages have no available slots or image in the API. The database design in the project document doesn't list them, and image upload is a stretch goal.
+2. Price is per person, in rupees, sent as a number.
+3. `GET /api/packages/{id}` is added for the Package Details page.
+4. Delete only hides the package, so booking history is kept. There is no restore.
+5. Login is with email and password. The token is sent as `Authorization: Token <token>`. No username.
 6. Error replies use `success`, `message` and `errors`.
 7. Registering also logs you in.
 8. No pagination for now.
+9. There is no logout endpoint. The frontend deletes the token.
+
+## What each workstream needs to do
+
+- **W1:** bookings need `travel_date`, `total_price` and `created_at`, as in the project document. The database has `total_amount` and `booking_date`, and no travel date.
+- **W3:** use the same reply format and token (`backend/trip_tales/api.py` has helpers). The title column is `package_name`, and statuses are stored in small letters. Add the booking URLs to `trip_tales/urls.py`. No new bookings for deleted packages, but old ones stay in history.
+- **W4:** send `Token`, not `Bearer`. No trailing slashes. Read `data.token`, `data.user` and `data.packages`, and use the field names in this file. Don't switch to sample data when the server answers 404.
+- **W4 and W3:** the traveler app calls booking history, single booking and cancel URLs that are not in any contract yet. Please agree on them.
+- **W5:** the admin app's calls already match this file.
+
+## Sign-off
+
+| Workstream | Name | Agreed on |
+| --- | --- | --- |
+| W1 | | |
+| W2 | | |
+| W3 | | |
+| W4 | | |
+| W5 | | |
 
 ## How the API maps to the W1 database
 
@@ -277,4 +290,4 @@ Errors: 401, 403, 404.
 | `created_at` | `packages_package.created_at` (added by W2) |
 | delete | sets `packages_package.is_active` to false |
 
-`available_slots` and `image` exist in the database but are not in the API yet (point 1 above).
+`available_slots` and `image` exist in the database but are not in the API (decision 1).
