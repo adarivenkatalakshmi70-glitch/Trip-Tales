@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Calendar, History, MapPin, Users } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { cancelBooking, fetchUserBookings } from '../services/bookingService'
-import { formatINR, formatTravelDate } from '../utils/formatters'
 import './BookingsPages.css'
 
 const STATUS_TABS = [
@@ -18,6 +17,7 @@ const STATUS_TABS = [
  */
 export function MyBookingsPage() {
   const { user, isAuthenticated } = useAuth()
+  const { formatPrice, formatDate } = usePreferences()
   const [bookings, setBookings] = useState([])
   const [tab, setTab] = useState('all')
   const [loading, setLoading] = useState(() => Boolean(isAuthenticated && user?.id))
@@ -106,7 +106,7 @@ export function MyBookingsPage() {
         <header className="tt-page-header tt-bookings-header">
           <div>
             <p className="tt-eyebrow-label" style={{ color: 'var(--color-terracotta-deep)' }}>
-              Traveler Desk · {user?.full_name}
+              Traveler Desk · {user?.name || user?.full_name || user?.email}
             </p>
             <h1 className="tt-page-title">My Bookings</h1>
           </div>
@@ -193,7 +193,7 @@ export function MyBookingsPage() {
                     </span>
                     <span>
                       <Calendar size={13} style={{ display: 'inline', verticalAlign: '-2px' }} />{' '}
-                      Departure: {formatTravelDate(booking.travelDate)}
+                      Departure: {formatDate(booking.travelDate)}
                     </span>
                     <span>
                       <Users size={13} style={{ display: 'inline', verticalAlign: '-2px' }} />{' '}
@@ -205,7 +205,7 @@ export function MyBookingsPage() {
 
                 <div className="tt-booking-card__aside">
                   <span className="tt-booking-card__total">
-                    {formatINR(booking.totalAmount)}
+                    {formatPrice(booking.totalAmount)}
                   </span>
 
                   <div className="tt-booking-card__actions">

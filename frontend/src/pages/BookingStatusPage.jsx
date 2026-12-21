@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, RefreshCw } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { cancelBooking, fetchBookingById } from '../services/bookingService'
-import { formatINR, formatTravelDate } from '../utils/formatters'
+import { formatINR } from '../utils/formatters'
 import './BookingsPages.css'
 
 const TIMELINE_MILESTONES = [
@@ -45,6 +45,7 @@ export function BookingStatusPage() {
 function BookingStatusContent({ bookingId }) {
   const [searchParams] = useSearchParams()
   const { isAuthenticated } = useAuth()
+  const { currency, isDefaultCurrency, formatPrice, formatDate } = usePreferences()
   const justCreated = searchParams.get('created') === '1'
 
   const [booking, setBooking] = useState(null)
@@ -162,9 +163,9 @@ function BookingStatusContent({ bookingId }) {
               >
                 {booking.isLocalPreview ? (
                   <>
-                    <strong>Local Demo Booking Logged ({booking.id}):</strong> Saved in
-                    your browser preview session. Final server confirmation and slot
-                    allocation require a live reservation backend connection.
+                    <strong>Local Demo Booking Request ({booking.id}):</strong> Saved in your
+                    browser preview only—no live hotel/airline supplier reservation or payment has
+                    been executed.
                   </>
                 ) : (
                   <>
@@ -248,24 +249,60 @@ function BookingStatusContent({ bookingId }) {
                   </div>
                   <div>
                     <span>Travel Date</span>
-                    <strong>{formatTravelDate(booking.travelDate)}</strong>
+                    <strong>{formatDate(booking.travelDate)}</strong>
                   </div>
                   <div>
                     <span>Travellers</span>
                     <strong>{booking.numTravelers}</strong>
                   </div>
                   <div>
-                    <span>Base Tariff</span>
-                    <strong>{formatINR(booking.unitPrice * booking.numTravelers)}</strong>
+                    <span>Hotel Category</span>
+                    <strong>{booking.hotelCategoryLabel || '3-Star Boutique & Heritage'}</strong>
+                  </div>
+                  <div>
+                    <span>Room Sharing</span>
+                    <strong>{booking.roomSharingLabel || 'Twin / Double Sharing'}</strong>
+                  </div>
+                  {booking.pricingBreakdown?.components && (
+                    <>
+                      <div>
+                        <span>Accommodation Est.</span>
+                        <strong>{formatPrice(booking.pricingBreakdown.components.accommodationInr)}</strong>
+                      </div>
+                      <div>
+                        <span>Transport &amp; Transfers</span>
+                        <strong>{formatPrice(booking.pricingBreakdown.components.transportInr)}</strong>
+                      </div>
+                      <div>
+                        <span>Meals, Guides &amp; Ops</span>
+                        <strong>
+                          {formatPrice(
+                            booking.pricingBreakdown.components.mealsInr +
+                              booking.pricingBreakdown.components.activitiesInr +
+                              booking.pricingBreakdown.components.operationsInr,
+                          )}
+                        </strong>
+                      </div>
+                    </>
+                  )}
+                  <div>
+                    <span>Land Tariff Subtotal</span>
+                    <strong>{formatPrice(booking.unitPrice * booking.numTravelers)}</strong>
                   </div>
                   <div>
                     <span>GST (5%)</span>
-                    <strong>{formatINR(booking.gstAmount)}</strong>
+                    <strong>{formatPrice(booking.gstAmount)}</strong>
                   </div>
                   <div>
-                    <span>Total Amount</span>
-                    <strong>{formatINR(booking.totalAmount)}</strong>
+                    <span>Total Amount ({currency})</span>
+                    <strong>{formatPrice(booking.totalAmount)}</strong>
                   </div>
+                  {!isDefaultCurrency && (
+                    <div>
+                      <span>Authoritative Base Billing (INR)</span>
+                      <strong>{formatINR(booking.totalAmount)}</strong>
+                    </div>
+                  )}
                 </div>
 
                 {booking.specialRequests && (

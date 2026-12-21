@@ -1,76 +1,34 @@
-import { PACKAGES_CATALOG } from '../data/packagesCatalog'
+import { FALLBACK_BY_REGION, MEDIA } from '../data/mediaAssets'
+import { STORAGE_KEYS } from './apiClient'
 import {
-  apiClient,
-  extractApiErrorMessage,
-  isBackendUnavailable,
-  STORAGE_KEYS,
-} from './apiClient'
+  computePackageBreakdown,
+  getHotelCategoryMeta,
+  getRoomSharingMeta,
+} from './pricingCalculator'
 
-const SEED_BOOKINGS = [
-  {
-    id: 'TT-2026-4812',
-    userId: 'usr-demo-nirmalya',
-    packageId: 'pkg-kashmir-grand',
-    packageSlug: 'kashmir-srinagar-pahalgam-gulmarg',
-    packageName: 'Kashmir: Srinagar, Pahalgam, Gulmarg & Sonamarg',
-    destination: 'Kashmir',
-    locationLabel: 'Srinagar · Pahalgam · Gulmarg · Sonamarg',
-    packageImage: PACKAGES_CATALOG[0].image,
-    bookingDate: '2026-11-18',
-    travelDate: '2027-04-14',
-    departureCity: 'Kolkata',
-    numTravelers: 2,
-    unitPrice: 42500,
-    gstAmount: 4250,
-    totalAmount: 89250,
-    leadName: 'Nirmalya Raja',
-    leadEmail: 'work.nirmalyaraja@gmail.com',
-    leadPhone: '9932218464',
-    specialRequests: 'Vegetarian meals preferred in Srinagar and Pahalgam.',
-    status: 'pending',
-    timelineStep: 2,
-    isLocalPreview: true,
-  },
-  {
-    id: 'TT-2026-3109',
-    userId: 'usr-demo-nirmalya',
-    packageId: 'pkg-udaipur-mewar',
-    packageSlug: 'udaipur-mewar-palaces',
-    packageName: 'Udaipur & Mewar Lakeside Retreats',
-    destination: 'Rajasthan',
-    locationLabel: 'Udaipur · Lake Pichola & Kumbhalgarh',
-    packageImage: PACKAGES_CATALOG[0].image,
-    bookingDate: '2026-08-04',
-    travelDate: '2026-10-12',
-    departureCity: 'Kolkata',
-    numTravelers: 2,
-    unitPrice: 38500,
-    gstAmount: 3850,
-    totalAmount: 80850,
-    leadName: 'Nirmalya Raja',
-    leadEmail: 'work.nirmalyaraja@gmail.com',
-    leadPhone: '9932218464',
-    specialRequests: 'Upper courtyard room overlooking Lake Pichola.',
-    status: 'completed',
-    timelineStep: 5,
-    isLocalPreview: true,
-  },
-]
+/**
+ * NOTE ON W3 BOOKING INTEGRATION (Req 9):
+ * Booking creation, history, single-booking status, and cancellation endpoints are pending
+ * backend API agreement with W3. This service intentionally does NOT invent un-agreed HTTP
+ * endpoints and safely stores local W4 preview drafts in localStorage until W3 endpoints finalize.
+ */
 
 function readLocalBookings() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.bookingsDb)
     const parsed = raw ? JSON.parse(raw) : null
-    if (Array.isArray(parsed)) return parsed
+    return Array.isArray(parsed) ? parsed : []
   } catch {
-    // ignore corrupted local storage
+    return []
   }
-  localStorage.setItem(STORAGE_KEYS.bookingsDb, JSON.stringify(SEED_BOOKINGS))
-  return SEED_BOOKINGS
 }
 
 function saveLocalBookings(bookings) {
-  localStorage.setItem(STORAGE_KEYS.bookingsDb, JSON.stringify(bookings))
+  try {
+    localStorage.setItem(STORAGE_KEYS.bookingsDb, JSON.stringify(bookings))
+  } catch {
+    // Ignore storage quota issues safely
+  }
 }
 
 function normalizeStatus(status) {
@@ -94,17 +52,12 @@ function getTimelineStep(status) {
   }
 }
 
-function normalizeBooking(raw, defaultLocal = false) {
-  const pkg =
-    PACKAGES_CATALOG.find(
-      (item) =>
-        String(item.id) === String(raw.package_id ?? raw.packageId ?? raw.package) ||
-        item.slug === raw.packageSlug,
-    ) || PACKAGES_CATALOG[0]
-
+function normalizeBooking(raw) {
   const status = normalizeStatus(raw.booking_status ?? raw.status)
   const numTravelers = Number(raw.number_of_travelers ?? raw.numTravelers ?? 1)
-  const unitPrice = Number(raw.unitPrice ?? pkg.price ?? 0)
+  const hotelCategory = raw.hotelCategory || 'standard'
+  const roomSharing = raw.roomSharing || 'twin'
+  const unitPrice = Number(raw.unitPrice ?? 0)
   const baseTotal = unitPrice * numTravelers
   const gstAmount = Number(raw.gstAmount ?? Math.round(baseTotal * 0.05))
   const totalAmount = Number(raw.total_amount ?? raw.totalAmount ?? baseTotal + gstAmount)
@@ -112,170 +65,122 @@ function normalizeBooking(raw, defaultLocal = false) {
   return {
     id: String(raw.booking_id ?? raw.id),
     userId: String(raw.user_id ?? raw.userId ?? ''),
-    packageId: String(raw.package_id ?? raw.packageId ?? pkg.id),
-    packageSlug: raw.packageSlug || pkg.slug,
-    packageName: raw.package_name || raw.packageName || pkg.name,
-    destination: raw.destination || pkg.destination,
-    locationLabel: raw.locationLabel || pkg.locationLabel,
-    packageImage: raw.package_image || raw.packageImage || pkg.image,
+    packageId: String(raw.package_id ?? raw.packageId ?? ''),
+    packageSlug: String(raw.packageSlug ?? raw.package_id ?? raw.packageId ?? ''),
+    packageName: raw.package_name || raw.packageName || 'Selected Travel Package',
+    destination: raw.destination || 'India',
+    locationLabel: raw.locationLabel || raw.destination || 'India',
+    packageImage: raw.package_image || raw.packageImage || MEDIA.udaipur || FALLBACK_BY_REGION.india,
     bookingDate: raw.booking_date || raw.bookingDate || new Date().toISOString().slice(0, 10),
     travelDate: raw.travel_date || raw.travelDate || '',
     departureCity: raw.departure_city || raw.departureCity || 'Kolkata',
     numTravelers,
+    hotelCategory,
+    hotelCategoryLabel: getHotelCategoryMeta(hotelCategory).label,
+    roomSharing,
+    roomSharingLabel: getRoomSharingMeta(roomSharing).label,
+    pricingBreakdown: raw.pricingBreakdown || computePackageBreakdown({ price: unitPrice }, { hotelCategory, roomSharing, travelers: numTravelers }),
     unitPrice,
     gstAmount,
     totalAmount,
-    leadName: raw.lead_name || raw.leadName || 'Nirmalya Raja',
-    leadEmail: raw.lead_email || raw.leadEmail || 'work.nirmalyaraja@gmail.com',
-    leadPhone: raw.lead_phone || raw.leadPhone || '9932218464',
+    leadName: raw.lead_name || raw.leadName || '',
+    leadEmail: raw.lead_email || raw.leadEmail || '',
+    leadPhone: raw.lead_phone || raw.leadPhone || '',
     specialRequests: raw.special_requests || raw.specialRequests || '',
     status,
     timelineStep: raw.timelineStep ?? getTimelineStep(status),
-    isLocalPreview: Boolean(raw.isLocalPreview ?? defaultLocal),
+    isLocalPreview: true,
   }
 }
 
 export async function fetchUserBookings(userId) {
-  try {
-    const response = await apiClient.get('/bookings/')
-    const list = Array.isArray(response.data) ? response.data : response.data?.results || []
-    return { items: list.map((b) => normalizeBooking(b, false)), mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Failed to load your bookings.'), {
-        cause: error,
-      })
-    }
-    const all = readLocalBookings()
-    const filtered = userId
-      ? all.filter((b) => String(b.userId) === String(userId))
-      : all
-    return {
-      items: filtered
-        .map((b) => normalizeBooking(b, true))
-        .sort((a, b) => (a.bookingDate < b.bookingDate ? 1 : -1)),
-      mode: 'local-preview',
-    }
+  const all = readLocalBookings()
+  const filtered = userId
+    ? all.filter((b) => String(b.userId) === String(userId))
+    : all
+
+  return {
+    items: filtered
+      .map(normalizeBooking)
+      .sort((a, b) => (a.bookingDate < b.bookingDate ? 1 : -1)),
+    mode: 'local-preview',
   }
 }
 
 export async function fetchBookingHistory(userId) {
-  try {
-    const response = await apiClient.get('/bookings/history/')
-    const list = Array.isArray(response.data) ? response.data : response.data?.results || []
-    return { items: list.map((b) => normalizeBooking(b, false)), mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Failed to load booking history.'), {
-        cause: error,
-      })
-    }
-    const { items } = await fetchUserBookings(userId)
-    return { items, mode: 'local-preview' }
-  }
+  return fetchUserBookings(userId)
 }
 
 export async function fetchBookingById(bookingId) {
-  try {
-    const response = await apiClient.get(`/bookings/${bookingId}/`)
-    return { item: normalizeBooking(response.data, false), mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Unable to load booking status.'), {
-        cause: error,
-      })
-    }
-    const all = readLocalBookings()
-    const found = all.find((item) => String(item.id) === String(bookingId))
-    if (!found) {
-      throw new Error('Booking reference not found.', { cause: error })
-    }
-    return { item: normalizeBooking(found, true), mode: 'local-preview' }
+  const all = readLocalBookings()
+  const found = all.find((item) => String(item.id) === String(bookingId))
+  if (!found) {
+    throw new Error('Booking reference not found in local drafts (W3 booking API pending).')
   }
+  return { item: normalizeBooking(found), mode: 'local-preview' }
 }
 
 export async function createBooking(payload) {
-  try {
-    const response = await apiClient.post('/bookings/', {
-      package_id: payload.packageId,
-      travel_date: payload.travelDate,
-      number_of_travelers: payload.numTravelers,
-      departure_city: payload.departureCity,
-      lead_name: payload.leadName,
-      lead_email: payload.leadEmail,
-      lead_phone: payload.leadPhone,
-      special_requests: payload.specialRequests,
-      total_amount: payload.totalAmount,
-    })
-    return { item: normalizeBooking(response.data, false), mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Booking submission failed.'), {
-        cause: error,
-      })
-    }
-    const pkg = PACKAGES_CATALOG.find((item) => String(item.id) === String(payload.packageId))
-    if (!pkg) throw new Error('Selected package is no longer available.', { cause: error })
-
-    const base = pkg.price * Number(payload.numTravelers)
-    const gstAmount = Math.round(base * 0.05)
-    const newRecord = normalizeBooking(
-      {
-        id: `TT-DEMO-${Math.floor(1000 + Math.random() * 9000)}`,
-        userId: payload.userId,
-        packageId: pkg.id,
-        packageSlug: pkg.slug,
-        packageName: pkg.name,
-        destination: pkg.destination,
-        locationLabel: pkg.locationLabel,
-        packageImage: pkg.image,
-        bookingDate: new Date().toISOString().slice(0, 10),
-        travelDate: payload.travelDate,
-        departureCity: payload.departureCity,
-        numTravelers: Number(payload.numTravelers),
-        unitPrice: pkg.price,
-        gstAmount,
-        totalAmount: base + gstAmount,
-        leadName: payload.leadName,
-        leadEmail: payload.leadEmail,
-        leadPhone: payload.leadPhone,
-        specialRequests: payload.specialRequests,
-        status: 'pending',
-        timelineStep: 2,
-        isLocalPreview: true,
-      },
-      true,
-    )
-
-    const existing = readLocalBookings()
-    saveLocalBookings([newRecord, ...existing])
-    return { item: newRecord, mode: 'local-preview' }
+  const selectedPkg = payload.packageObj || {
+    id: payload.packageId,
+    slug: payload.packageId,
+    name: payload.packageName || 'Selected Travel Package',
+    destination: payload.destination || 'India',
+    locationLabel: payload.locationLabel || payload.destination || 'India',
+    image: payload.packageImage || MEDIA.udaipur,
+    price: Number(payload.unitPrice || 0),
   }
+
+  const calc = computePackageBreakdown(selectedPkg, {
+    hotelCategory: payload.hotelCategory || 'standard',
+    roomSharing: payload.roomSharing || 'twin',
+    travelers: Number(payload.numTravelers),
+  })
+
+  const newRecord = normalizeBooking({
+    id: `TT-DRAFT-${Math.floor(1000 + Math.random() * 9000)}`,
+    userId: payload.userId,
+    packageId: selectedPkg.id,
+    packageSlug: selectedPkg.slug,
+    packageName: selectedPkg.name,
+    destination: selectedPkg.destination,
+    locationLabel: selectedPkg.locationLabel,
+    packageImage: selectedPkg.image,
+    bookingDate: new Date().toISOString().slice(0, 10),
+    travelDate: payload.travelDate,
+    departureCity: payload.departureCity,
+    numTravelers: Number(payload.numTravelers),
+    hotelCategory: payload.hotelCategory || 'standard',
+    roomSharing: payload.roomSharing || 'twin',
+    pricingBreakdown: calc,
+    unitPrice: calc.adjustedUnitInr,
+    gstAmount: calc.gstInr,
+    totalAmount: calc.grandTotalInr,
+    leadName: payload.leadName,
+    leadEmail: payload.leadEmail,
+    leadPhone: payload.leadPhone,
+    specialRequests: payload.specialRequests,
+    status: 'pending',
+    timelineStep: 2,
+    isLocalPreview: true,
+  })
+
+  const existing = readLocalBookings()
+  saveLocalBookings([newRecord, ...existing])
+  return { item: newRecord, mode: 'local-preview' }
 }
 
 export async function cancelBooking(bookingId) {
-  try {
-    const response = await apiClient.patch(`/bookings/${bookingId}/cancel/`, {
-      booking_status: 'cancelled',
-    })
-    return { item: normalizeBooking(response.data, false), mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Unable to cancel booking.'), {
-        cause: error,
-      })
+  const all = readLocalBookings()
+  let updated = null
+  const next = all.map((item) => {
+    if (String(item.id) === String(bookingId)) {
+      updated = { ...item, status: 'cancelled', timelineStep: 0, isLocalPreview: true }
+      return updated
     }
-    const all = readLocalBookings()
-    let updated = null
-    const next = all.map((item) => {
-      if (String(item.id) === String(bookingId)) {
-        updated = { ...item, status: 'cancelled', timelineStep: 0, isLocalPreview: true }
-        return updated
-      }
-      return item
-    })
-    if (!updated) throw new Error('Booking not found.', { cause: error })
-    saveLocalBookings(next)
-    return { item: normalizeBooking(updated, true), mode: 'local-preview' }
-  }
+    return item
+  })
+  if (!updated) throw new Error('Booking not found.')
+  saveLocalBookings(next)
+  return { item: normalizeBooking(updated), mode: 'local-preview' }
 }
