@@ -47,13 +47,17 @@ controlled by `is_staff` and `is_superuser`.
 | `user_id` | `BIGINT` | Foreign key, not null | References `users_user.id`; deletes cascade |
 | `package_id` | `BIGINT` | Foreign key, not null | References `packages_package.id`; deletion is protected |
 | `booking_date` | `DATETIME(6)` | Not null | Defaults to the current time |
+| `travel_date` | `DATE` | Nullable | Selected date of travel; nullable for existing bookings with no recorded date |
 | `travelers_count` | `SMALLINT UNSIGNED` | Not null; `travelers_count > 0` | |
-| `total_amount` | `DECIMAL(10,2)` | Not null; `total_amount >= 0` | |
+| `total_price` | `DECIMAL(10,2)` | Not null; `total_price >= 0` | |
 | `status` | `VARCHAR(10)` | Not null | `pending`, `confirmed`, or `cancelled`; defaults to `pending` |
 
 Each booking refers to exactly one user and one package. A user and a package
 can each be referenced by many bookings. Package deletion is restricted while
 bookings reference it so booking history is not orphaned.
+Existing bookings retain their stored amount when `total_amount` is renamed to
+`total_price`. Their `travel_date` remains `NULL` until a genuine travel date is
+available; no date is inferred from `booking_date`.
 
 ## Constraints and migrations
 
