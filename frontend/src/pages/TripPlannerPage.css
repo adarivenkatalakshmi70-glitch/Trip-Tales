@@ -1,0 +1,969 @@
+.tt-planner-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: 1.5rem 3rem;
+}
+
+.tt-planner-kicker {
+  color: var(--color-terracotta-deep);
+}
+
+.tt-planner-header-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.tt-planner-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tt-planner-view-switch {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-elevated);
+  gap: 0.2rem;
+}
+
+.tt-planner-lead {
+  font-size: var(--text-base);
+  line-height: 1.62;
+  max-width: 34rem;
+}
+
+.tt-planner-text-btn {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+/* Saved Trips Shelf */
+.tt-saved-trips-shelf {
+  margin-bottom: 2rem;
+  padding: clamp(1.25rem, 3vw, 1.9rem);
+  border-radius: var(--radius-md);
+  background-color: var(--color-sage);
+  border: 1px solid rgba(38, 69, 54, 0.22);
+}
+
+.tt-saved-trips-shelf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.tt-saved-trips-shelf__head h2 {
+  margin-top: 0.25rem;
+  font-size: 1.65rem;
+}
+
+.tt-saved-trips-shelf__empty {
+  font-size: var(--text-sm);
+}
+
+.tt-saved-trips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.15rem;
+}
+
+.tt-saved-trip-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.tt-saved-trip-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.tt-saved-trip-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt-saved-trip-card__pill {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 253, 248, 0.94);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-forest);
+}
+
+.tt-saved-trip-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1rem 1.1rem;
+}
+
+.tt-saved-trip-card__body h3 {
+  font-size: 1.25rem;
+}
+
+.tt-saved-trip-card__meta {
+  margin-top: 0.32rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.tt-saved-trip-card__cost {
+  margin-top: 0.45rem;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.tt-saved-trip-card__actions {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.tt-saved-trip-open {
+  padding: 0.5rem 1rem;
+}
+
+.tt-saved-trip-del {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+}
+
+.tt-saved-trip-del:hover {
+  border-color: var(--color-status-cancelled-fg);
+  color: var(--color-status-cancelled-fg);
+}
+
+/* Create Trip Studio */
+.tt-planner-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1.5rem, 3.2vw, 2.5rem);
+  align-items: start;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tt-planner-preview-card {
+  border-radius: var(--radius-md);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.tt-planner-preview-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.tt-planner-preview-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt-planner-preview-card__badge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 253, 248, 0.94);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tt-planner-preview-card__body {
+  padding: 1.35rem 1.45rem;
+}
+
+.tt-planner-preview-card__body h2 {
+  margin-top: 0.35rem;
+  font-size: 1.9rem;
+}
+
+.tt-planner-preview-card__epithet {
+  margin-top: 0.32rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-planner-preview-card__facts {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: var(--text-xs);
+  color: var(--color-espresso);
+}
+
+.tt-planner-preview-card__facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tt-planner-preview-card__link {
+  margin-top: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+/* Builder Form */
+.tt-planner-form {
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.tt-planner-form__disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-sky);
+  color: var(--color-status-completed-fg);
+  font-size: var(--text-xs);
+  line-height: 1.48;
+}
+
+.tt-planner-form__disclosure svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.tt-planner-dest-mode {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.24rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  gap: 0.2rem;
+}
+
+.tt-planner-mode-tab {
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.tt-planner-mode-tab.is-active {
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.tt-planner-custom-wrap {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tt-planner-custom-wrap .tt-input {
+  flex: 1 1 auto;
+}
+
+.tt-planner-region-select {
+  width: 6.2rem;
+  flex-shrink: 0;
+}
+
+.tt-planner-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tt-planner-slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tt-planner-num-badge {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sage);
+  color: var(--color-forest);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.tt-planner-range {
+  width: 100%;
+  accent-color: var(--color-forest);
+  cursor: pointer;
+}
+
+.tt-planner-range-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.tt-planner-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-cream);
+}
+
+.tt-planner-stepper button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ivory);
+  color: var(--color-espresso);
+  display: grid;
+  place-items: center;
+}
+
+.tt-planner-stepper button:hover {
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.tt-planner-stepper__val {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tt-planner-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tt-planner-chip {
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-ivory);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-espresso);
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.tt-planner-chip.is-active {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.tt-planner-budgets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.tt-budget-card {
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-cream);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.tt-budget-card strong {
+  font-size: var(--text-sm);
+  color: var(--color-espresso);
+}
+
+.tt-budget-card span {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.tt-budget-card.is-selected {
+  background-color: var(--color-sage);
+  border-color: var(--color-forest);
+}
+
+.tt-planner-form__submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 0.25rem;
+}
+
+/* Generated Itinerary Workspace */
+.tt-planner-workspace {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.tt-planner-sim-banner,
+.tt-planner-save-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.tt-planner-sim-banner svg,
+.tt-planner-save-banner svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.tt-trip-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.35rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  border-radius: var(--radius-md);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+  margin-bottom: 2rem;
+}
+
+.tt-trip-masthead__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-brown-soft);
+}
+
+.tt-trip-pill {
+  padding: 0.22rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sun);
+  color: var(--color-espresso);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tt-trip-masthead__main h2 {
+  margin-top: 0.6rem;
+  font-size: clamp(1.85rem, 1.45rem + 1.5vw, 2.65rem);
+}
+
+.tt-trip-masthead__sub {
+  margin-top: 0.45rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.tt-trip-masthead__note {
+  margin-top: 0.65rem;
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.tt-trip-masthead__actions {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.tt-trip-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.tt-trip-budget-box {
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+}
+
+.tt-trip-budget-box .tt-eyebrow-label {
+  margin-bottom: 0.65rem;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-trip-budget-note {
+  margin-top: 0.65rem;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+/* Split Planner Grid */
+.tt-planner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+.tt-planner-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.tt-day-block {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-elevated);
+  overflow: hidden;
+}
+
+.tt-day-block__head {
+  padding: 1.05rem 1.35rem;
+  background-color: var(--color-ivory);
+  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.tt-day-block__num {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-day-block__head h3 {
+  margin-top: 0.15rem;
+  font-size: 1.4rem;
+}
+
+.tt-day-block__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tt-day-block__cost {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.tt-day-regen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-cream);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-espresso);
+}
+
+.tt-day-regen-btn:hover {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.tt-day-stops {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tt-stop-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tt-stop-card {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-cream);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.tt-stop-card:hover,
+.tt-stop-card.is-selected {
+  border-color: var(--color-forest);
+  box-shadow: 0 4px 16px rgba(27, 49, 38, 0.08);
+}
+
+.tt-stop-card__media {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-ivory);
+}
+
+.tt-stop-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt-stop-card__marker {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.tt-stop-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tt-stop-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tt-stop-card__slot {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-stop-card__cat {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.tt-stop-card__title {
+  margin-top: 0.25rem;
+  font-size: 1.24rem;
+}
+
+.tt-stop-card__title a {
+  text-decoration: underline;
+  text-decoration-color: rgba(38, 69, 54, 0.3);
+  text-underline-offset: 2px;
+}
+
+.tt-stop-card__desc {
+  margin-top: 0.35rem;
+  font-size: var(--text-xs);
+  line-height: 1.52;
+  color: var(--color-text-secondary);
+}
+
+.tt-stop-card__meta {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: var(--text-xs);
+  color: var(--color-espresso);
+}
+
+.tt-stop-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tt-stop-card__cost {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.tt-stop-card__controls {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tt-stop-card__controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-elevated);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-espresso);
+}
+
+.tt-stop-card__controls button:hover:not(:disabled) {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.tt-stop-card__controls button.is-danger:hover:not(:disabled) {
+  border-color: var(--color-status-cancelled-fg);
+  color: var(--color-status-cancelled-fg);
+}
+
+.tt-stop-card__controls button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tt-transit-connector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 1.25rem;
+  padding: 0.32rem 0.75rem;
+  border-left: 2px dashed var(--color-forest-mid);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Sticky Sidebar + Catalog Tray */
+.tt-planner-sidebar {
+  position: sticky;
+  top: 5.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tt-rec-tray {
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.tt-rec-tray__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tt-rec-tray__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-rec-tray__head h3 {
+  margin-top: 0.2rem;
+  font-size: 1.32rem;
+}
+
+.tt-rec-tray__target {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.tt-rec-tray__target .tt-select {
+  width: auto;
+  padding: 0.32rem 0.65rem;
+}
+
+.tt-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tt-rec-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.tt-rec-item__thumb {
+  width: 58px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tt-rec-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt-rec-item__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tt-rec-item__meta {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-terracotta-deep);
+}
+
+.tt-rec-item__body h4 {
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tt-rec-item__dur {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.tt-rec-item__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.35rem 0.68rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-forest);
+  background-color: var(--color-sage);
+  color: var(--color-forest);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.tt-rec-item__add:hover {
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+@media (max-width: 1080px) {
+  .tt-planner-header,
+  .tt-planner-studio,
+  .tt-trip-masthead,
+  .tt-planner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tt-planner-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .tt-planner-form__row,
+  .tt-planner-budgets,
+  .tt-stop-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

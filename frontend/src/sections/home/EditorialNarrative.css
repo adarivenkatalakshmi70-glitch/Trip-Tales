@@ -25,22 +25,26 @@
 
 .tt-narrative__manifesto {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 2rem + 5.2vw, 6.8rem);
+  font-size: clamp(2.5rem, 1.8rem + 5vw, 6.8rem);
   font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.025em;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   color: var(--color-espresso);
   margin-bottom: clamp(3.5rem, 7vw, 6.5rem);
 }
 
 .tt-narrative__line {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+  row-gap: 0.06em;
 }
 
 .tt-narrative__line.is-accent {
   font-style: italic;
+  letter-spacing: -0.01em;
   color: var(--color-forest);
-  padding-left: clamp(1.5rem, 11vw, 11rem);
+  padding-left: clamp(1rem, 9vw, 11rem);
 }
 
 .tt-narrative__word {

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RotateCcw } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { fetchBookingHistory } from '../services/bookingService'
-import { formatINR, formatTravelDate } from '../utils/formatters'
+import './PackagesPage.css'
+import './PackageDetailsPage.css'
 import './BookingsPages.css'
 
 /**
@@ -11,6 +12,7 @@ import './BookingsPages.css'
  */
 export function BookingHistoryPage() {
   const { user, isAuthenticated } = useAuth()
+  const { currency, formatPrice, formatDate } = usePreferences()
   const [history, setHistory] = useState([])
   const [filterText, setFilterText] = useState('')
   const [loading, setLoading] = useState(() => Boolean(isAuthenticated && user?.id))
@@ -107,8 +109,8 @@ export function BookingHistoryPage() {
             <strong>{stats.completedCount}</strong>
           </div>
           <div className="tt-stat-tile">
-            <span>Total Value (INR)</span>
-            <strong>{formatINR(stats.totalSpent)}</strong>
+            <span>Total Value ({currency})</span>
+            <strong>{formatPrice(stats.totalSpent)}</strong>
           </div>
         </div>
 
@@ -162,14 +164,13 @@ export function BookingHistoryPage() {
                   </div>
                   <h2>{item.packageName}</h2>
                   <div className="tt-booking-card__meta">
-                    <span>Booked on {formatTravelDate(item.bookingDate)}</span>
-                    <span>Travel date: {formatTravelDate(item.travelDate)}</span>
-                    <span>Departure: {item.departureCity}</span>
+                    <span>Booked on {formatDate(item.bookingDate)}</span>
+                    <span>Travel date: {formatDate(item.travelDate)}</span>
                   </div>
                 </div>
 
                 <div className="tt-booking-card__aside">
-                  <span className="tt-booking-card__total">{formatINR(item.totalAmount)}</span>
+                  <span className="tt-booking-card__total">{formatPrice(item.totalAmount)}</span>
                   <div className="tt-booking-card__actions">
                     <Link
                       to={`/book/${item.packageSlug}`}

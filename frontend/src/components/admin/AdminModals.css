@@ -1,0 +1,59 @@
+.tt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background-color: rgba(27, 49, 38, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.tt-modal-card {
+  width: 100%;
+  max-width: 36rem;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.75rem;
+}
+
+.tt-modal-card--narrow {
+  max-width: 28rem;
+}
+
+.tt-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tt-modal-title {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.tt-modal-close {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brown-soft);
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.tt-modal-close:hover {
+  background-color: var(--color-ivory);
+  color: var(--color-espresso);
+}
