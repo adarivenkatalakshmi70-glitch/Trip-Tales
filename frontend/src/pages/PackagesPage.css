@@ -238,6 +238,33 @@
   text-transform: uppercase;
 }
 
+.tt-pkg-card__compare {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(47, 38, 32, 0.16);
+  color: var(--color-espresso);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.tt-pkg-card__compare:hover,
+.tt-pkg-card__compare.is-active {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
 .tt-pkg-card__body {
   flex: 1 1 auto;
   display: flex;
@@ -292,9 +319,12 @@
 }
 
 .tt-pkg-card__price {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 600;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-espresso);
 }
 

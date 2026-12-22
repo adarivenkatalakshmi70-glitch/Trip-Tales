@@ -37,7 +37,7 @@ function normalizeBooking(raw) {
 /** The signed-in person's own bookings (the API sends an admin everyone's). */
 export async function fetchUserBookings() {
   try {
-    const response = await apiClient.get('/bookings')
+    const response = await apiClient.get('/api/bookings')
     const email = getStoredSession()?.user?.email
     const items = response.data.data.bookings
       .filter((booking) => booking.traveler_email === email)
@@ -60,12 +60,12 @@ async function oneBooking(request, fallback) {
 }
 
 export function fetchBookingById(bookingId) {
-  return oneBooking(apiClient.get(`/bookings/${bookingId}`), 'Unable to load booking status.')
+  return oneBooking(apiClient.get(`/api/bookings/${bookingId}`), 'Unable to load booking status.')
 }
 
 export function createBooking({ packageId, travelDate, numTravelers }) {
   return oneBooking(
-    apiClient.post('/bookings', {
+    apiClient.post('/api/bookings', {
       package_id: Number(packageId),
       travel_date: travelDate,
       travelers_count: numTravelers,
@@ -75,5 +75,5 @@ export function createBooking({ packageId, travelDate, numTravelers }) {
 }
 
 export function cancelBooking(bookingId) {
-  return oneBooking(apiClient.patch(`/bookings/${bookingId}/cancel`), 'Unable to cancel booking.')
+  return oneBooking(apiClient.patch(`/api/bookings/${bookingId}/cancel`), 'Unable to cancel booking.')
 }

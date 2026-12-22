@@ -1,33 +1,42 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Calendar, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { createBooking } from '../services/bookingService'
-import { fetchPackages } from '../services/packageService'
+import { fetchPackageById, fetchPackages } from '../services/packageService'
+import { DEFAULT_CANCELLATION_POLICY } from '../services/pricingCalculator'
 import { formatINR, getTomorrowIsoDate } from '../utils/formatters'
 import './PackageDetailsPage.css'
 import './BookingPage.css'
 
 /**
- * Booking form for /book and /book/:id. The server stores the package, travel
- * date and number of travellers; the traveller's details come from the account.
+ * Booking form for /book and /book/:id. The server stores the package, travel date and
+ * number of travellers; the traveller's details come from the account.
  */
 export function BookingPage() {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
+  const routeKey = `${id || 'default'}-${searchParams.toString()}`
+  return <BookingPageContent key={routeKey} id={id} searchParams={searchParams} />
+}
+
+function BookingPageContent({ id, searchParams }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
+  const { currency, isDefaultCurrency, formatPrice } = usePreferences()
 
-  const [packages, setPackages] = useState([])
-  const [selectedKey, setSelectedKey] = useState(id || '')
+  const [catalog, setCatalog] = useState([])
+  const [selectedSlug, setSelectedSlug] = useState(id ? String(id) : '')
   const [loadingPkg, setLoadingPkg] = useState(true)
-  const [loadError, setLoadError] = useState('')
+  const [pkgLoadError, setPkgLoadError] = useState('')
+  const [reloadCount, setReloadCount] = useState(0)
 
   const [travelDate, setTravelDate] = useState(searchParams.get('date') || '')
   const [numTravelers, setNumTravelers] = useState(
-    Math.min(12, Math.max(1, Number(searchParams.get('travelers') || 2))),
+    Math.min(12, Math.max(1, Math.round(Number(searchParams.get('travelers'))) || 2)),
   )
+  const [policyAccepted, setPolicyAccepted] = useState(false)
 
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
@@ -35,52 +44,79 @@ export function BookingPage() {
 
   useEffect(() => {
     let active = true
-    fetchPackages()
-      .then(({ items }) => {
-        if (active) setPackages(items)
-      })
-      .catch((err) => {
-        if (active) setLoadError(err.message)
-      })
-      .finally(() => {
+    const load = async () => {
+      try {
+        const [{ items }, directResult] = await Promise.all([
+          fetchPackages(),
+          id ? fetchPackageById(id).catch(() => null) : Promise.resolve(null),
+        ])
+        if (!active) return
+
+        const merged = [...items]
+        if (
+          directResult?.item &&
+          !merged.some(
+            (p) =>
+              String(p.id) === String(directResult.item.id) ||
+              p.slug === directResult.item.slug,
+          )
+        ) {
+          merged.unshift(directResult.item)
+        }
+
+        setCatalog(merged)
+        setPkgLoadError('')
+        if (merged.length > 0) {
+          const matched = id
+            ? merged.find(
+                (p) => String(p.id) === String(id) || String(p.slug) === String(id),
+              )
+            : merged[0]
+          setSelectedSlug((matched || merged[0]).slug)
+        }
+      } catch (err) {
+        if (active) {
+          setPkgLoadError(err.message || 'Unable to load packages from server.')
+        }
+      } finally {
         if (active) setLoadingPkg(false)
-      })
+      }
+    }
+
+    load()
     return () => {
       active = false
     }
+  }, [id, reloadCount])
+
+  const retryLoadPackages = useCallback(() => {
+    setLoadingPkg(true)
+    setPkgLoadError('')
+    setReloadCount((c) => c + 1)
   }, [])
 
   const selectedPkg =
-    packages.find((p) => p.slug === selectedKey || p.id === selectedKey) || packages[0]
+    catalog.find((p) => p.slug === selectedSlug || String(p.id) === String(selectedSlug)) ||
+    catalog[0] ||
+    null
 
-  if (loadingPkg || !selectedPkg) {
-    return (
-      <div className="tt-page">
-        <div className="tt-container">
-          {loadingPkg ? (
-            <div className="tt-details-skeleton" />
-          ) : (
-            <div className="tt-state-box">
-              <h1>Booking is not available</h1>
-              <p>{loadError || 'There are no packages to book yet.'}</p>
-              <Link to="/packages" className="tt-btn tt-btn--primary">
-                Back to All Packages
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  const total = selectedPkg.price * numTravelers
+  const total = selectedPkg ? selectedPkg.price * numTravelers : 0
 
   const validate = () => {
     const errs = {}
+    if (!selectedPkg) {
+      errs.package = 'Select an available travel package.'
+    }
     if (!travelDate) {
       errs.travelDate = 'Select a departure date.'
     } else if (travelDate < getTomorrowIsoDate()) {
       errs.travelDate = 'Departure date must be in the future.'
+    }
+    if (numTravelers < 1 || numTravelers > 12) {
+      errs.numTravelers = 'Choose between 1 and 12 travellers.'
+    }
+    if (!policyAccepted) {
+      errs.policyAccepted = 'Please acknowledge cancellation terms before submitting.'
     }
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
@@ -115,6 +151,39 @@ export function BookingPage() {
   }
 
   const returnUrl = encodeURIComponent(`${location.pathname}${location.search}`)
+
+  if (loadingPkg) {
+    return (
+      <div className="tt-page tt-booking-page">
+        <div className="tt-container">
+          <div className="tt-details-skeleton" />
+        </div>
+      </div>
+    )
+  }
+
+  if (pkgLoadError || !selectedPkg) {
+    return (
+      <div className="tt-page tt-booking-page">
+        <div className="tt-container">
+          <div className="tt-state-box" role="alert">
+            <h1>{pkgLoadError ? 'Unable to load booking package' : 'No packages available'}</h1>
+            <p className="tt-banner tt-banner--error">
+              {pkgLoadError || 'No active travel packages are currently available for booking.'}
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button type="button" onClick={retryLoadPackages} className="tt-btn tt-btn--primary">
+                Retry
+              </button>
+              <Link to="/packages" className="tt-btn tt-btn--outline">
+                Back to Explore Journeys
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="tt-page tt-booking-page">
@@ -158,19 +227,20 @@ export function BookingPage() {
             )}
 
             <section className="tt-booking-section">
-              <h2>1. Journey &amp; Dates</h2>
+              <h2>1. Journey &amp; Travel Date</h2>
 
               <div className="tt-booking-row">
                 <label className="tt-field">
                   <span className="tt-field__label">Selected Package</span>
                   <select
                     value={selectedPkg.slug}
-                    onChange={(e) => setSelectedKey(e.target.value)}
+                    disabled={loadingPkg}
+                    onChange={(e) => setSelectedSlug(e.target.value)}
                     className="tt-select"
                   >
-                    {packages.map((pkg) => (
+                    {catalog.map((pkg) => (
                       <option key={pkg.id} value={pkg.slug}>
-                        {pkg.name} ({formatINR(pkg.price)})
+                        {pkg.name} ({formatPrice(pkg.price)})
                       </option>
                     ))}
                   </select>
@@ -194,7 +264,7 @@ export function BookingPage() {
                 </label>
 
                 <label className="tt-field">
-                  <span className="tt-field__label">Number of Travellers (Max 12)</span>
+                  <span className="tt-field__label">Number of Travellers</span>
                   <input
                     type="number"
                     min={1}
@@ -203,21 +273,61 @@ export function BookingPage() {
                     onChange={(e) =>
                       setNumTravelers(Math.min(12, Math.max(1, Math.round(Number(e.target.value)) || 1)))
                     }
-                    className="tt-input"
+                    className={`tt-input ${fieldErrors.numTravelers ? 'tt-input--error' : ''}`}
                   />
+                  {fieldErrors.numTravelers && (
+                    <span className="tt-field__error">{fieldErrors.numTravelers}</span>
+                  )}
                 </label>
               </div>
             </section>
 
-            {isAuthenticated && (
-              <section className="tt-booking-section">
-                <h2>2. Lead Traveller</h2>
+            <section className="tt-booking-section">
+              <h2>2. Lead Traveller</h2>
+              {isAuthenticated ? (
                 <p>
-                  <strong>{user.full_name}</strong> · {user.email}
+                  <strong>{user.name}</strong> · {user.email}
                   {user.phone ? ` · ${user.phone}` : ''}
                 </p>
-              </section>
-            )}
+              ) : (
+                <p>Your name, email and phone number come from your account.</p>
+              )}
+
+              <div className="tt-booking-policy-box">
+                <h3>Inclusions Summary &amp; Cancellation Schedule</h3>
+                {selectedPkg.inclusions.length > 0 && (
+                  <p>
+                    <strong>Included:</strong> {selectedPkg.inclusions.slice(0, 2).join(' · ')}
+                  </p>
+                )}
+                {selectedPkg.exclusions.length > 0 && (
+                  <p>
+                    <strong>Excludes:</strong> {selectedPkg.exclusions.slice(0, 2).join(' · ')}
+                  </p>
+                )}
+                <ul>
+                  {DEFAULT_CANCELLATION_POLICY.slice(0, 3).map((c) => (
+                    <li key={c.window}>
+                      <strong>{c.window}:</strong> {c.terms}
+                    </li>
+                  ))}
+                </ul>
+
+                <label className="tt-booking-ack">
+                  <input
+                    type="checkbox"
+                    checked={policyAccepted}
+                    onChange={(e) => setPolicyAccepted(e.target.checked)}
+                  />
+                  <span>
+                    I have read the cancellation terms. No payment is taken online.
+                  </span>
+                </label>
+                {fieldErrors.policyAccepted && (
+                  <span className="tt-field__error">{fieldErrors.policyAccepted}</span>
+                )}
+              </div>
+            </section>
 
             <button
               type="submit"
@@ -230,7 +340,7 @@ export function BookingPage() {
                   ? 'Sign In to Confirm Booking'
                   : submitting
                     ? 'Confirming Reservation...'
-                    : `Confirm Booking · ${formatINR(total)}`}
+                    : `Confirm Booking · ${formatPrice(total)}`}
               </span>
             </button>
           </form>
@@ -258,21 +368,27 @@ export function BookingPage() {
                 <div className="tt-reserve-box__breakdown">
                   <div>
                     <span>
-                      Base fare ({formatINR(selectedPkg.price)} × {numTravelers})
+                      Base fare ({formatPrice(selectedPkg.price)} × {numTravelers})
                     </span>
-                    <span>{formatINR(total)}</span>
+                    <span>{formatPrice(total)}</span>
                   </div>
                   <div className="is-total">
-                    <span>Total (before 5% GST)</span>
-                    <span>{formatINR(total)}</span>
+                    <span>Total before 5% GST ({currency})</span>
+                    <span>{formatPrice(total)}</span>
                   </div>
+                  {!isDefaultCurrency && (
+                    <div>
+                      <span>Charged in INR</span>
+                      <span>{formatINR(total)}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="tt-summary-trust">
                   <ShieldCheck size={16} strokeWidth={1.85} aria-hidden="true" />
                   <span>
-                    5% GST is not included in this total. Your booking stays pending until
-                    the Trip Tales desk confirms it.
+                    5% GST is not included in this total. Your booking stays pending until the
+                    Trip Tales desk confirms it.
                   </span>
                 </div>
               </div>

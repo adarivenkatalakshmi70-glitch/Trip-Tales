@@ -28,7 +28,7 @@ function normalizeBooking(booking) {
  */
 export async function fetchAdminPackages() {
   try {
-    const response = await apiClient.get('/packages')
+    const response = await apiClient.get('/api/packages')
     return { items: response.data.data.packages.map(normalizePackage) }
   } catch (error) {
     throw toApiError(error, 'Unable to load tour packages.')
@@ -40,7 +40,7 @@ export async function fetchAdminPackages() {
  */
 export async function createAdminPackage(payload) {
   try {
-    const response = await apiClient.post('/packages', toBody(payload))
+    const response = await apiClient.post('/api/packages', toBody(payload))
     return { item: normalizePackage(response.data.data.package) }
   } catch (error) {
     throw toApiError(error, 'Failed to create package.')
@@ -52,7 +52,7 @@ export async function createAdminPackage(payload) {
  */
 export async function updateAdminPackage(packageId, payload) {
   try {
-    const response = await apiClient.put(`/packages/${packageId}`, toBody(payload))
+    const response = await apiClient.put(`/api/packages/${packageId}`, toBody(payload))
     return { item: normalizePackage(response.data.data.package) }
   } catch (error) {
     throw toApiError(error, 'Failed to update package.')
@@ -64,7 +64,7 @@ export async function updateAdminPackage(packageId, payload) {
  */
 export async function deleteAdminPackage(packageId) {
   try {
-    await apiClient.delete(`/packages/${packageId}`)
+    await apiClient.delete(`/api/packages/${packageId}`)
   } catch (error) {
     throw toApiError(error, 'Failed to delete package.')
   }
@@ -75,7 +75,7 @@ export async function deleteAdminPackage(packageId) {
  */
 export async function fetchAllBookings() {
   try {
-    const response = await apiClient.get('/bookings')
+    const response = await apiClient.get('/api/bookings')
     return { items: response.data.data.bookings.map(normalizeBooking) }
   } catch (error) {
     throw toApiError(error, 'Unable to load bookings.')
@@ -87,7 +87,7 @@ export async function fetchAllBookings() {
  */
 export async function updateBookingStatus(bookingId, status) {
   try {
-    const response = await apiClient.patch(`/bookings/${bookingId}/status`, {
+    const response = await apiClient.patch(`/api/bookings/${bookingId}/status`, {
       status: status.toLowerCase(),
     })
     return { item: normalizeBooking(response.data.data.booking) }

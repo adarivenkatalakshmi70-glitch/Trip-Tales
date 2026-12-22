@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import destRajasthanImg from '../assets/dest-rajasthan.jpg'
 import { useAuth } from '../hooks'
 import './AuthPages.css'
 
 /**
- * Traveler Sign In page connected to W2 authService.
+ * Traveler Sign In page connected to W2 POST /api/auth/login.
  */
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const redirect = searchParams.get('redirect')
   const redirectTarget = redirect || '/bookings'
+  const statusNotice = location.state?.notice || ''
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,7 +26,9 @@ export function LoginPage() {
 
   const validate = () => {
     const errs = {}
-    if (!email.trim()) errs.email = 'Enter your email address.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errs.email = 'Enter a valid email address.'
+    }
     if (!password) errs.password = 'Enter your password.'
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
@@ -71,10 +75,16 @@ export function LoginPage() {
               </p>
               <h1>Welcome back</h1>
               <p>
-                Sign in to manage upcoming departures, check booking status, or plan your
-                next route.
+                Sign in with your registered email and password to manage departures,
+                saved itineraries, and bookings.
               </p>
             </div>
+
+            {statusNotice && (
+              <div className="tt-banner tt-banner--success" role="status">
+                {statusNotice}
+              </div>
+            )}
 
             {submitError && (
               <div className="tt-banner tt-banner--error" role="alert">
@@ -87,7 +97,7 @@ export function LoginPage() {
                 <span className="tt-field__label">Email Address</span>
                 <input
                   type="email"
-                  autoComplete="username"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"

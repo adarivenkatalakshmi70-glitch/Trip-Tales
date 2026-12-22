@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { SESSION_EXPIRED_EVENT } from '../services/apiClient'
+import { AUTH_CLEARED_EVENT } from '../services/apiClient'
 import {
   getStoredSession,
   loginUser,
@@ -9,15 +9,19 @@ import {
 import { AuthContext } from './authContextValue'
 
 /**
- * Provides authentication state to traveler and admin routes.
+ * Provides sign-in state for traveler and admin pages, synchronized with W2 token sessions.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredSession()?.user ?? null)
 
   useEffect(() => {
-    const signOut = () => setUser(null)
-    window.addEventListener(SESSION_EXPIRED_EVENT, signOut)
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, signOut)
+    const handleAuthCleared = () => {
+      setUser(null)
+    }
+    window.addEventListener(AUTH_CLEARED_EVENT, handleAuthCleared)
+    return () => {
+      window.removeEventListener(AUTH_CLEARED_EVENT, handleAuthCleared)
+    }
   }, [])
 
   const login = useCallback(async (credentials) => {
@@ -28,12 +32,14 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (details) => {
     const result = await registerUser(details)
-    setUser(result.user)
+    if (result.token && result.user) {
+      setUser(result.user)
+    }
     return result
   }, [])
 
-  const logout = useCallback(() => {
-    logoutUser()
+  const logout = useCallback(async () => {
+    await logoutUser()
     setUser(null)
   }, [])
 
@@ -41,6 +47,7 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       isAuthenticated: Boolean(user),
+      authMode: 'api',
       isAdmin: user?.role === 'admin',
       login,
       register,

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, RefreshCw } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { cancelBooking, fetchBookingById } from '../services/bookingService'
-import { formatINR, formatTravelDate } from '../utils/formatters'
+import { formatINR } from '../utils/formatters'
 import './PackageDetailsPage.css'
 import './BookingsPages.css'
 
@@ -46,6 +46,7 @@ export function BookingStatusPage() {
 function BookingStatusContent({ bookingId }) {
   const [searchParams] = useSearchParams()
   const { isAuthenticated } = useAuth()
+  const { currency, isDefaultCurrency, formatPrice, formatDate } = usePreferences()
   const justCreated = searchParams.get('created') === '1'
 
   const [booking, setBooking] = useState(null)
@@ -230,21 +231,25 @@ function BookingStatusContent({ bookingId }) {
                   </div>
                   <div>
                     <span>Travel Date</span>
-                    <strong>{formatTravelDate(booking.travelDate)}</strong>
+                    <strong>{formatDate(booking.travelDate)}</strong>
                   </div>
                   <div>
                     <span>Travellers</span>
                     <strong>{booking.numTravelers}</strong>
                   </div>
                   <div>
-                    <span>Total Amount</span>
-                    <strong>{formatINR(booking.totalAmount)}</strong>
+                    <span>Total Amount ({currency})</span>
+                    <strong>{formatPrice(booking.totalAmount)}</strong>
                   </div>
+                  {!isDefaultCurrency && (
+                    <div>
+                      <span>Authoritative Base Billing (INR)</span>
+                      <strong>{formatINR(booking.totalAmount)}</strong>
+                    </div>
+                  )}
                 </div>
 
-                <p className="tt-reserve-box__note">
-                  5% GST is not included in this total.
-                </p>
+                <p className="tt-reserve-box__note">5% GST is not included in this total.</p>
               </aside>
             </div>
           </>

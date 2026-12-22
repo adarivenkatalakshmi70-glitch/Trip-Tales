@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useSmoothScroll } from '../../hooks'
+import { CompareBar } from '../packages/CompareBar'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 
@@ -26,6 +27,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </>
   )
 }

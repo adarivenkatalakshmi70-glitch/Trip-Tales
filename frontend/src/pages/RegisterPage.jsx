@@ -6,7 +6,7 @@ import { useAuth } from '../hooks'
 import './AuthPages.css'
 
 /**
- * Traveler Registration page for travellers.
+ * Traveler Registration page connected to W2 POST /api/auth/register { name, email, phone, password }.
  */
 export function RegisterPage() {
   const { register } = useAuth()
@@ -15,7 +15,7 @@ export function RegisterPage() {
   const redirectTarget = searchParams.get('redirect') || '/packages'
 
   const [form, setForm] = useState({
-    fullName: '',
+    name: '',
     email: '',
     phone: '',
     password: '',
@@ -32,7 +32,7 @@ export function RegisterPage() {
 
   const validate = () => {
     const errs = {}
-    if (!form.fullName.trim()) errs.fullName = 'Please enter your full name.'
+    if (!form.name.trim()) errs.name = 'Please enter your full name.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       errs.email = 'Enter a valid email address.'
     }
@@ -56,13 +56,20 @@ export function RegisterPage() {
 
     setSubmitting(true)
     try {
-      await register({
-        name: form.fullName.trim(),
+      const result = await register({
+        name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
       })
-      navigate(redirectTarget, { replace: true })
+      if (result.token) {
+        navigate(redirectTarget, { replace: true })
+      } else {
+        navigate('/login', {
+          replace: true,
+          state: { notice: 'Account created successfully. Please sign in to continue.' },
+        })
+      }
     } catch (err) {
       setSubmitError(err.message || 'Registration failed.')
     } finally {
@@ -93,7 +100,10 @@ export function RegisterPage() {
                 New Traveller
               </p>
               <h1>Create your account</h1>
-              <p>Enter your details to book journeys and track them in one place.</p>
+              <p>
+                Enter your details below to register for Trip Tales India departures and
+                personalized itineraries.
+              </p>
             </div>
 
             {submitError && (
@@ -108,45 +118,47 @@ export function RegisterPage() {
                 <input
                   type="text"
                   autoComplete="name"
-                  value={form.fullName}
-                  onChange={(e) => updateField('fullName', e.target.value)}
-                  placeholder="Your full name"
-                  className={`tt-input ${fieldErrors.fullName ? 'tt-input--error' : ''}`}
+                  value={form.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                  placeholder="Enter your full name"
+                  className={`tt-input ${fieldErrors.name ? 'tt-input--error' : ''}`}
                 />
-                {fieldErrors.fullName && (
-                  <span className="tt-field__error">{fieldErrors.fullName}</span>
+                {fieldErrors.name && (
+                  <span className="tt-field__error">{fieldErrors.name}</span>
                 )}
               </label>
 
-              <label className="tt-field">
-                <span className="tt-field__label">Email Address</span>
-                <input
-                  type="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={(e) => updateField('email', e.target.value)}
-                  placeholder="you@example.com"
-                  className={`tt-input ${fieldErrors.email ? 'tt-input--error' : ''}`}
-                />
-                {fieldErrors.email && (
-                  <span className="tt-field__error">{fieldErrors.email}</span>
-                )}
-              </label>
+              <div className="tt-auth-row">
+                <label className="tt-field">
+                  <span className="tt-field__label">Email Address</span>
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    placeholder="you@example.com"
+                    className={`tt-input ${fieldErrors.email ? 'tt-input--error' : ''}`}
+                  />
+                  {fieldErrors.email && (
+                    <span className="tt-field__error">{fieldErrors.email}</span>
+                  )}
+                </label>
 
-              <label className="tt-field">
-                <span className="tt-field__label">Mobile (+91)</span>
-                <input
-                  type="tel"
-                  autoComplete="tel-national"
-                  value={form.phone}
-                  onChange={(e) => updateField('phone', e.target.value)}
-                  placeholder="10-digit mobile number"
-                  className={`tt-input ${fieldErrors.phone ? 'tt-input--error' : ''}`}
-                />
-                {fieldErrors.phone && (
-                  <span className="tt-field__error">{fieldErrors.phone}</span>
-                )}
-              </label>
+                <label className="tt-field">
+                  <span className="tt-field__label">Mobile Number (+91)</span>
+                  <input
+                    type="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
+                    placeholder="10-digit mobile number"
+                    className={`tt-input ${fieldErrors.phone ? 'tt-input--error' : ''}`}
+                  />
+                  {fieldErrors.phone && (
+                    <span className="tt-field__error">{fieldErrors.phone}</span>
+                  )}
+                </label>
+              </div>
 
               <div className="tt-auth-row">
                 <label className="tt-field">

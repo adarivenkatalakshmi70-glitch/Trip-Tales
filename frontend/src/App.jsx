@@ -41,6 +41,24 @@ const AdminPackagesPage = lazy(() =>
 const AdminBookingsPage = lazy(() =>
   import('./pages/admin/AdminBookingsPage').then((m) => ({ default: m.AdminBookingsPage })),
 )
+const DestinationsPage = lazy(() =>
+  import('./pages/DestinationsPage').then((m) => ({ default: m.DestinationsPage })),
+)
+const DestinationDetailPage = lazy(() =>
+  import('./pages/DestinationDetailPage').then((m) => ({ default: m.DestinationDetailPage })),
+)
+const AttractionDetailPage = lazy(() =>
+  import('./pages/AttractionDetailPage').then((m) => ({ default: m.AttractionDetailPage })),
+)
+const SavedTripsPage = lazy(() =>
+  import('./pages/SavedTripsPage').then((m) => ({ default: m.SavedTripsPage })),
+)
+const TripPlannerPage = lazy(() =>
+  import('./pages/TripPlannerPage').then((m) => ({ default: m.TripPlannerPage })),
+)
+const PackageComparePage = lazy(() =>
+  import('./pages/PackageComparePage').then((m) => ({ default: m.PackageComparePage })),
+)
 
 function RouteFallback() {
   return (
@@ -71,7 +89,13 @@ function App() {
             </Route>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<HomePage />} />
+              <Route path="/destinations" element={<DestinationsPage />} />
+              <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
+              <Route path="/attractions/:slug" element={<AttractionDetailPage />} />
+              <Route path="/saved" element={<SavedTripsPage />} />
+              <Route path="/planner" element={<TripPlannerPage />} />
               <Route path="/packages" element={<PackagesPage />} />
+              <Route path="/compare" element={<PackageComparePage />} />
               <Route path="/packages/:id" element={<PackageDetailsPage />} />
               <Route path="/book" element={<BookingPage />} />
               <Route path="/book/:id" element={<BookingPage />} />

@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Calendar, MapPin, Search, SlidersHorizontal, Utensils } from 'lucide-react'
-import { EditorialImage } from '../components'
-import { DESTINATION_OPTIONS } from '../data/packagesCatalog'
-import { useGsapContext } from '../hooks'
-import { fetchPackages } from '../services/packageService'
-import { formatINR } from '../utils/formatters'
+import { ArrowRight, Calendar, MapPin, Scale, SlidersHorizontal, Utensils } from 'lucide-react'
+import { DestinationSearchBar, EditorialImage } from '../components'
+import { useCompare, useGsapContext, usePreferences } from '../hooks'
+import { doesPackageMatchDestination, getDestinationBySlug } from '../services/discoveryService'
+import { fetchPackagesWithAvailability } from '../services/packageService'
+import { getPackageInterestTags, PACKAGE_INTEREST_FILTERS } from '../services/pricingCalculator'
 import './PackagesPage.css'
 
-const BUDGET_OPTIONS = [
-  { id: 'all', label: 'All Budgets (INR)' },
-  { id: 'under-35', label: 'Under ₹35,000' },
-  { id: '35-75', label: '₹35,000 – ₹75,000' },
-  { id: '75-160', label: '₹75,000 – ₹1,60,000' },
-  { id: 'above-160', label: 'Above ₹1,60,000' },
+const BUDGET_RANGE_PRESETS = [
+  { id: 'all', type: 'all' },
+  { id: 'under-28', type: 'under', maxInr: 28000 },
+  { id: '28-45', type: 'range', minInr: 28000, maxInr: 45000 },
+  { id: '45-90', type: 'range', minInr: 45000, maxInr: 90000 },
+  { id: '90-180', type: 'range', minInr: 90000, maxInr: 180000 },
+  { id: 'above-180', type: 'above', minInr: 180000 },
 ]
 
 const DURATION_OPTIONS = [
@@ -36,14 +37,48 @@ const SORT_OPTIONS = [
 export function PackagesPage() {
   const pageRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
+  const { currency, isDefaultCurrency, formatPrice } = usePreferences()
+  const { compareCount, isComparing, toggleCompare } = useCompare()
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [availabilityMessage, setAvailabilityMessage] = useState('')
+  const [unavailable, setUnavailable] = useState(false)
   const [reloadCount, setReloadCount] = useState(0)
 
+  const urlRegion = searchParams.get('region')
+  const urlDestination = searchParams.get('destination') || 'All'
   const query = searchParams.get('q') || ''
-  const region = searchParams.get('region') || 'all'
-  const destination = searchParams.get('destination') || 'All'
+
+  const matchedUrlDestObj =
+    urlDestination !== 'All' ? getDestinationBySlug(urlDestination.toLowerCase()) : null
+
+  // Strictly determine active category (India vs International) without mixing
+  const region =
+    urlRegion === 'international' ||
+    (urlRegion !== 'india' && matchedUrlDestObj?.region === 'international')
+      ? 'international'
+      : 'india'
+
+  // Dynamically derive filterable destinations ONLY from actual backend packages in the active region
+  const regionDestinationOptions = useMemo(() => {
+    const names = Array.from(
+      new Set(
+        packages
+          .filter((pkg) => pkg.region === region)
+          .map((pkg) => String(pkg.destination || '').trim())
+          .filter(Boolean),
+      ),
+    )
+    return ['All', ...names]
+  }, [packages, region])
+
+  const destination =
+    urlDestination !== 'All' && regionDestinationOptions.some((d) => d.toLowerCase() === urlDestination.toLowerCase())
+      ? regionDestinationOptions.find((d) => d.toLowerCase() === urlDestination.toLowerCase())
+      : urlDestination !== 'All' && !loading
+        ? urlDestination
+        : 'All'
+  const interest = searchParams.get('interest') || 'All Interests'
   const budget = searchParams.get('budget') || 'all'
   const duration = searchParams.get('duration') || 'all'
   const sort = searchParams.get('sort') || 'featured'
@@ -52,12 +87,13 @@ export function PackagesPage() {
 
   useEffect(() => {
     let active = true
-    fetchPackages()
-      .then(({ items }) => {
-        if (active) setPackages(items)
-      })
-      .catch((err) => {
-        if (active) setError(err.message || 'Unable to load packages.')
+    fetchPackagesWithAvailability()
+      .then(({ items, unavailable: isUnavailable, message }) => {
+        if (active) {
+          setPackages(items)
+          setUnavailable(isUnavailable)
+          setAvailabilityMessage(message)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -70,7 +106,8 @@ export function PackagesPage() {
 
   const retryLoad = useCallback(() => {
     setLoading(true)
-    setError('')
+    setAvailabilityMessage('')
+    setUnavailable(false)
     setReloadCount((c) => c + 1)
   }, [])
 
@@ -81,11 +118,15 @@ export function PackagesPage() {
     } else {
       next.set(key, value)
     }
+    if (key === 'region') {
+      next.delete('destination')
+    }
     setSearchParams(next, { replace: true })
   }
 
   const clearAllFilters = () => {
     const next = new URLSearchParams()
+    next.set('region', region)
     if (preferredDate) next.set('date', preferredDate)
     if (preferredTravelers) next.set('travelers', preferredTravelers)
     setSearchParams(next, { replace: true })
@@ -96,24 +137,25 @@ export function PackagesPage() {
     const destNeedle = destination.toLowerCase()
 
     const list = packages.filter((pkg) => {
-      if (region !== 'all' && pkg.region !== region) return false
+      if (pkg.region !== region) return false
 
       if (destination !== 'All') {
-        const destText = [
-          pkg.destination,
-          pkg.locationLabel,
-          pkg.category,
-          ...(pkg.countryTags || []),
-        ]
-          .join(' ')
-          .toLowerCase()
-        if (!destText.includes(destNeedle)) return false
+        const destObj = getDestinationBySlug(destNeedle)
+        const exactMatch =
+          String(pkg.destination || '').trim().toLowerCase() === destNeedle ||
+          (destObj ? doesPackageMatchDestination(pkg, destObj) : false)
+        if (!exactMatch) return false
       }
 
-      if (budget === 'under-35' && pkg.price >= 35000) return false
-      if (budget === '35-75' && (pkg.price < 35000 || pkg.price > 75000)) return false
-      if (budget === '75-160' && (pkg.price <= 75000 || pkg.price > 160000)) return false
-      if (budget === 'above-160' && pkg.price <= 160000) return false
+      if (budget === 'under-28' && pkg.price >= 28000) return false
+      if (budget === '28-45' && (pkg.price < 28000 || pkg.price > 45000)) return false
+      if (budget === '45-90' && (pkg.price <= 45000 || pkg.price > 90000)) return false
+      if (budget === '90-180' && (pkg.price <= 90000 || pkg.price > 180000)) return false
+      if (budget === 'above-180' && pkg.price <= 180000) return false
+
+      if (interest !== 'All Interests' && !getPackageInterestTags(pkg).includes(interest)) {
+        return false
+      }
 
       if (duration === 'short' && pkg.durationDays > 5) return false
       if (duration === 'medium' && (pkg.durationDays < 6 || pkg.durationDays > 7)) return false
@@ -145,7 +187,7 @@ export function PackagesPage() {
     else sorted.sort((a, b) => Number(b.featured) - Number(a.featured))
 
     return sorted
-  }, [packages, query, region, destination, budget, duration, sort])
+  }, [packages, query, region, destination, interest, budget, duration, sort])
 
   useGsapContext((_, { gsap }) => {
     if (loading || filteredPackages.length === 0) return
@@ -165,6 +207,24 @@ export function PackagesPage() {
       )
     })
   }, pageRef)
+
+  const budgetOptions = useMemo(() => {
+    return BUDGET_RANGE_PRESETS.map((preset) => {
+      if (preset.type === 'all') {
+        return { id: preset.id, label: `All Budgets (${currency})` }
+      }
+      if (preset.type === 'under') {
+        return { id: preset.id, label: `Under ${formatPrice(preset.maxInr)}` }
+      }
+      if (preset.type === 'above') {
+        return { id: preset.id, label: `Above ${formatPrice(preset.minInr)}` }
+      }
+      return {
+        id: preset.id,
+        label: `${formatPrice(preset.minInr)} – ${formatPrice(preset.maxInr)}`,
+      }
+    })
+  }, [currency, formatPrice])
 
   const carryParams = useMemo(() => {
     const p = new URLSearchParams()
@@ -187,8 +247,10 @@ export function PackagesPage() {
 
           <p className="tt-packages-lead">
             Every journey includes daily breakfast, evening snacks, dinner, boutique stays,
-            and private sightseeing transport — with complete day-wise itineraries and
-            transparent INR pricing.
+            and private sightseeing transport — with complete day-wise itineraries and{' '}
+            {isDefaultCurrency
+              ? 'transparent INR pricing.'
+              : `display estimates in ${currency} (base catalog priced in INR).`}
           </p>
         </header>
 
@@ -216,21 +278,21 @@ export function PackagesPage() {
         {/* Search & Filter Controls */}
         <section className="tt-filters-bar" aria-label="Search and filter packages">
           <div className="tt-filters-top">
-            <label className="tt-search-box">
-              <Search size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span className="tt-sr-only">Search destinations or cities</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => updateFilter('q', e.target.value, '')}
-                placeholder="Search Kashmir, Spiti, Darjeeling, Bali, Switzerland, Paris, Kolkata..."
-                className="tt-search-box__input"
-              />
-            </label>
+            <DestinationSearchBar
+              variant="surface"
+              region={region}
+              value={query}
+              onChangeValue={(val) => updateFilter('q', val, '')}
+              onSubmitFallback={(val) => updateFilter('q', val, '')}
+              placeholder={
+                region === 'international'
+                  ? 'Search Dubai, Singapore, Bali, Vietnam, Switzerland, Japan…'
+                  : 'Search Kashmir, Hyderabad, Coorg, Goa, Sikkim, Kolkata…'
+              }
+            />
 
             <div className="tt-region-switch" role="group" aria-label="Region filter">
               {[
-                { id: 'all', label: 'All' },
                 { id: 'india', label: 'India' },
                 { id: 'international', label: 'International' },
               ].map((opt) => (
@@ -238,7 +300,7 @@ export function PackagesPage() {
                   key={opt.id}
                   type="button"
                   className={`tt-region-chip ${region === opt.id ? 'is-active' : ''}`}
-                  onClick={() => updateFilter('region', opt.id, 'all')}
+                  onClick={() => updateFilter('region', opt.id, 'india')}
                 >
                   {opt.label}
                 </button>
@@ -247,28 +309,43 @@ export function PackagesPage() {
           </div>
 
           <div className="tt-filters-bottom">
-            <div className="tt-dest-chips" role="group" aria-label="Filter by destination">
-              {DESTINATION_OPTIONS.map((dest) => (
-                <button
-                  key={dest}
-                  type="button"
-                  className={`tt-dest-chip ${destination === dest ? 'is-active' : ''}`}
-                  onClick={() => updateFilter('destination', dest, 'All')}
-                >
-                  {dest}
-                </button>
-              ))}
-            </div>
+            {regionDestinationOptions.length > 1 && (
+              <div className="tt-dest-chips" role="group" aria-label="Filter by available destination">
+                {regionDestinationOptions.map((dest) => (
+                  <button
+                    key={dest}
+                    type="button"
+                    className={`tt-dest-chip ${destination === dest ? 'is-active' : ''}`}
+                    onClick={() => updateFilter('destination', dest, 'All')}
+                  >
+                    {dest}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="tt-select-group">
               <SlidersHorizontal size={15} strokeWidth={1.8} aria-hidden="true" />
+              <select
+                aria-label="Filter by travel interest"
+                value={interest}
+                onChange={(e) => updateFilter('interest', e.target.value, 'All Interests')}
+                className="tt-filter-select"
+              >
+                {PACKAGE_INTEREST_FILTERS.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+              </select>
+
               <select
                 aria-label="Filter by budget"
                 value={budget}
                 onChange={(e) => updateFilter('budget', e.target.value, 'all')}
                 className="tt-filter-select"
               >
-                {BUDGET_OPTIONS.map((opt) => (
+                {budgetOptions.map((opt) => (
                   <option key={opt.id} value={opt.id}>
                     {opt.label}
                   </option>
@@ -307,21 +384,42 @@ export function PackagesPage() {
         <div className="tt-packages-count">
           <span>
             {loading
-              ? 'Loading journeys...'
+              ? 'Checking package availability...'
               : `${filteredPackages.length} ${filteredPackages.length === 1 ? 'journey' : 'journeys'} found`}
           </span>
-          {(query ||
-            region !== 'all' ||
-            destination !== 'All' ||
-            budget !== 'all' ||
-            duration !== 'all') && (
-            <button type="button" className="tt-reset-link" onClick={clearAllFilters}>
-              Reset all filters
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            {compareCount > 0 && (
+              <Link to="/compare" className="tt-reset-link">
+                Compare Selected
+              </Link>
+            )}
+            {(query ||
+              region !== 'all' ||
+              destination !== 'All' ||
+              interest !== 'All Interests' ||
+              budget !== 'all' ||
+              duration !== 'all') && (
+              <button type="button" className="tt-reset-link" onClick={clearAllFilters}>
+                Reset all filters
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Loading, Error, Empty, or Package Editorial Grid */}
+        {!loading && unavailable && packages.length > 0 && (
+          <div
+            className="tt-packages-pref-bar"
+            role="status"
+            style={{ marginBottom: '1.25rem', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}
+          >
+            <span>{availabilityMessage}</span>
+            <button type="button" onClick={retryLoad}>
+              Retry Live Check
+            </button>
+          </div>
+        )}
+
+        {/* Loading, Unavailable (No Cache), Empty, or Package Editorial Grid */}
         {loading && (
           <div className="tt-packages-grid" aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -330,29 +428,68 @@ export function PackagesPage() {
           </div>
         )}
 
-        {!loading && error && (
-          <div className="tt-state-box">
-            <p className="tt-banner tt-banner--error">{error}</p>
-            <button type="button" className="tt-btn tt-btn--primary" onClick={retryLoad}>
-              Retry
-            </button>
+        {!loading && unavailable && packages.length === 0 && (
+          <div className="tt-state-box" role="status">
+            <h2>Package availability is temporarily unavailable</h2>
+            <p>
+              {availabilityMessage ||
+                'Package availability is temporarily unavailable. You can still explore destinations and plan your trip.'}
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button type="button" className="tt-btn tt-btn--primary" onClick={retryLoad}>
+                Retry Availability
+              </button>
+              <Link to={`/destinations?region=${region}`} className="tt-btn tt-btn--outline">
+                Explore Destinations
+              </Link>
+              <Link to="/planner" className="tt-btn tt-btn--outline">
+                Open Trip Planner
+              </Link>
+            </div>
           </div>
         )}
 
-        {!loading && !error && filteredPackages.length === 0 && (
+        {!loading && !unavailable && packages.length === 0 && (
+          <div className="tt-state-box">
+            <h2>No packages available yet</h2>
+            <p>
+              No active packages were returned right now. You can browse all destinations or design
+              a custom itinerary in the Trip Planner.
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button type="button" className="tt-btn tt-btn--primary" onClick={retryLoad}>
+                Refresh Packages
+              </button>
+              <Link to={`/destinations?region=${region}`} className="tt-btn tt-btn--outline">
+                Explore Destinations
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {!loading && packages.length > 0 && filteredPackages.length === 0 && (
           <div className="tt-state-box">
             <h2>No matching journeys found</h2>
             <p>
-              Try clearing a destination or budget filter to view all Indian and
-              international curations.
+              None of the currently loaded {region === 'india' ? 'Indian' : 'International'}{' '}
+              packages match your active filters.
             </p>
-            <button type="button" className="tt-btn tt-btn--primary" onClick={clearAllFilters}>
-              Show All Journeys
-            </button>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button type="button" className="tt-btn tt-btn--primary" onClick={clearAllFilters}>
+                Clear Active Filters
+              </button>
+              <button
+                type="button"
+                className="tt-btn tt-btn--outline"
+                onClick={() => updateFilter('region', region === 'india' ? 'international' : 'india', 'india')}
+              >
+                Switch to {region === 'india' ? 'International' : 'India'}
+              </button>
+            </div>
           </div>
         )}
 
-        {!loading && !error && filteredPackages.length > 0 && (
+        {!loading && filteredPackages.length > 0 && (
           <div className="tt-packages-grid">
             {filteredPackages.map((pkg) => (
               <article key={pkg.id} className="tt-pkg-card">
@@ -368,6 +505,19 @@ export function PackagesPage() {
                   <span className="tt-pkg-card__badge">
                     {pkg.region === 'international' ? pkg.category : pkg.destination}
                   </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      toggleCompare(pkg.slug)
+                    }}
+                    aria-pressed={isComparing(pkg.slug)}
+                    className={`tt-pkg-card__compare ${isComparing(pkg.slug) ? 'is-active' : ''}`}
+                  >
+                    <Scale size={12} strokeWidth={2} aria-hidden="true" />
+                    <span>{isComparing(pkg.slug) ? 'Comparing' : 'Compare'}</span>
+                  </button>
                 </Link>
 
                 <div className="tt-pkg-card__body">
@@ -388,28 +538,25 @@ export function PackagesPage() {
 
                   <p className="tt-pkg-card__desc">{pkg.description}</p>
 
-                  {pkg.mealPlan && (
-                    <p
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        fontSize: '0.73rem',
-                        color: 'var(--color-terracotta-deep)',
-                        fontWeight: 500,
-                      }}
-                    >
-                      <Utensils size={12} aria-hidden="true" />
-                      <span>{pkg.mealPlan}</span>
-                    </p>
-                  )}
+                  <p
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: '0.73rem',
+                      color: 'var(--color-terracotta-deep)',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <Utensils size={12} aria-hidden="true" />
+                    <span>{pkg.mealPlan}</span>
+                  </p>
 
                   <div className="tt-pkg-card__footer">
                     <div>
-                      <span className="tt-pkg-card__price">{formatINR(pkg.price)}</span>
+                      <span className="tt-pkg-card__price">{formatPrice(pkg.price)}</span>
                       <span className="tt-pkg-card__per">
-                        {' '}
-                        / person
+                        {' '}est. / guest
                       </span>
                     </div>
 

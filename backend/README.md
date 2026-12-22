@@ -23,7 +23,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Before `seed_demo`, set `DEMO_PASSWORD` in `.env`. It adds the 24 packages shown on the website,
+Before `seed_demo`, set `DEMO_PASSWORD` in `.env`. It adds the 26 packages shown on the website,
 `admin@triptales.test` and `traveler@triptales.test`, both with that password.
 Run it only on a development database. For your own admin account use
 `python manage.py createsuperuser`.

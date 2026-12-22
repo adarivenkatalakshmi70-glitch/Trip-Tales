@@ -52,7 +52,7 @@ Automated tests cover registration, login, roles, filters, validation, adding, e
 
 ## Sample data
 
-`python manage.py seed_demo` adds the 24 packages shown on the website, one admin and one traveler. The demo password comes from `DEMO_PASSWORD` in `.env`.
+`python manage.py seed_demo` adds the 26 packages shown on the website, one admin and one traveler. The demo password comes from `DEMO_PASSWORD` in `.env`.
 
 ## Limitations and next steps
 
