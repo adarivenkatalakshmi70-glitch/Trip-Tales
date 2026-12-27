@@ -6,6 +6,10 @@
   color: var(--color-espresso);
 }
 
+.tt-footer--with-compare {
+  padding-bottom: clamp(5.5rem, 8vw, 6.25rem);
+}
+
 .tt-footer__top {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr);

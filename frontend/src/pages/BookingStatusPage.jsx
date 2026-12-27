@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, RefreshCw } from 'lucide-react'
-import { useAuth } from '../hooks'
+import { useAuth, usePreferences } from '../hooks'
 import { cancelBooking, fetchBookingById } from '../services/bookingService'
-import { formatINR, formatTravelDate } from '../utils/formatters'
+import { formatINR } from '../utils/formatters'
+import './PackageDetailsPage.css'
 import './BookingsPages.css'
 
 const TIMELINE_MILESTONES = [
@@ -45,6 +46,7 @@ export function BookingStatusPage() {
 function BookingStatusContent({ bookingId }) {
   const [searchParams] = useSearchParams()
   const { isAuthenticated } = useAuth()
+  const { currency, isDefaultCurrency, formatPrice, formatDate } = usePreferences()
   const justCreated = searchParams.get('created') === '1'
 
   const [booking, setBooking] = useState(null)
@@ -154,24 +156,9 @@ function BookingStatusContent({ bookingId }) {
             </header>
 
             {justCreated && (
-              <div
-                className={`tt-banner ${
-                  booking.isLocalPreview ? 'tt-banner--warn' : 'tt-banner--success'
-                }`}
-                style={{ marginBottom: '1.75rem' }}
-              >
-                {booking.isLocalPreview ? (
-                  <>
-                    <strong>Local Demo Booking Logged ({booking.id}):</strong> Saved in
-                    your browser preview session. Final server confirmation and slot
-                    allocation require a live reservation backend connection.
-                  </>
-                ) : (
-                  <>
-                    <strong>Reservation Logged ({booking.id}):</strong> Your booking
-                    request has been submitted to our Kolkata reservation server.
-                  </>
-                )}
+              <div className="tt-banner tt-banner--success" style={{ marginBottom: '1.75rem' }}>
+                <strong>Reservation Logged ({booking.id}):</strong> Your booking request
+                has been sent and is waiting for confirmation.
               </div>
             )}
 
@@ -181,7 +168,7 @@ function BookingStatusContent({ bookingId }) {
 
                 {booking.status === 'cancelled' ? (
                   <div className="tt-banner tt-banner--error">
-                    This reservation was cancelled. Slots have been released. You may
+                    This reservation was cancelled. You may
                     rebook anytime from the package page.
                   </div>
                 ) : (
@@ -214,7 +201,7 @@ function BookingStatusContent({ bookingId }) {
                     View Package Itinerary
                   </Link>
 
-                  {(booking.status === 'pending' || booking.status === 'confirmed') && (
+                  {booking.canCancel && (
                     <button
                       type="button"
                       className="tt-btn tt-btn--secondary"
@@ -243,36 +230,26 @@ function BookingStatusContent({ bookingId }) {
                     <strong>{booking.destination}</strong>
                   </div>
                   <div>
-                    <span>Departure City</span>
-                    <strong>{booking.departureCity}</strong>
-                  </div>
-                  <div>
                     <span>Travel Date</span>
-                    <strong>{formatTravelDate(booking.travelDate)}</strong>
+                    <strong>{formatDate(booking.travelDate)}</strong>
                   </div>
                   <div>
                     <span>Travellers</span>
                     <strong>{booking.numTravelers}</strong>
                   </div>
                   <div>
-                    <span>Base Tariff</span>
-                    <strong>{formatINR(booking.unitPrice * booking.numTravelers)}</strong>
+                    <span>Total Amount ({currency})</span>
+                    <strong>{formatPrice(booking.totalAmount)}</strong>
                   </div>
-                  <div>
-                    <span>GST (5%)</span>
-                    <strong>{formatINR(booking.gstAmount)}</strong>
-                  </div>
-                  <div>
-                    <span>Total Amount</span>
-                    <strong>{formatINR(booking.totalAmount)}</strong>
-                  </div>
+                  {!isDefaultCurrency && (
+                    <div>
+                      <span>Authoritative Base Billing (INR)</span>
+                      <strong>{formatINR(booking.totalAmount)}</strong>
+                    </div>
+                  )}
                 </div>
 
-                {booking.specialRequests && (
-                  <div className="tt-banner tt-banner--info">
-                    <strong>Notes:</strong> {booking.specialRequests}
-                  </div>
-                )}
+                <p className="tt-reserve-box__note">5% GST is not included in this total.</p>
               </aside>
             </div>
           </>

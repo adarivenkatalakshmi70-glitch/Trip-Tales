@@ -24,10 +24,11 @@ class Booking(models.Model):
         related_name="bookings",
     )
     booking_date = models.DateTimeField(default=timezone.now)
+    travel_date = models.DateField(null=True, blank=True)
     travelers_count = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1)],
     )
-    total_amount = models.DecimalField(
+    total_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(0)],
@@ -46,7 +47,7 @@ class Booking(models.Model):
                 name="booking_travelers_positive",
             ),
             models.CheckConstraint(
-                condition=Q(total_amount__gte=0),
+                condition=Q(total_price__gte=0),
                 name="booking_total_nonnegative",
             ),
         ]

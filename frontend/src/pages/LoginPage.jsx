@@ -1,21 +1,23 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import destRajasthanImg from '../assets/dest-rajasthan.jpg'
 import { useAuth } from '../hooks'
-import { DEMO_CREDENTIALS } from '../services/authService'
 import './AuthPages.css'
 
 /**
- * Traveler Sign In page connected to W2 authService.
+ * Traveler Sign In page connected to W2 POST /api/auth/login.
  */
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
-  const redirectTarget = searchParams.get('redirect') || '/bookings'
+  const redirect = searchParams.get('redirect')
+  const redirectTarget = redirect || '/bookings'
+  const statusNotice = location.state?.notice || ''
 
-  const [identifier, setIdentifier] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
@@ -24,7 +26,9 @@ export function LoginPage() {
 
   const validate = () => {
     const errs = {}
-    if (!identifier.trim()) errs.identifier = 'Enter your email address or username.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errs.email = 'Enter a valid email address.'
+    }
     if (!password) errs.password = 'Enter your password.'
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
@@ -37,20 +41,14 @@ export function LoginPage() {
 
     setSubmitting(true)
     try {
-      await login({ identifier: identifier.trim(), password })
-      navigate(redirectTarget, { replace: true })
+      const { user } = await login({ email: email.trim(), password })
+      const home = user.role === 'admin' ? '/admin' : '/bookings'
+      navigate(redirect || home, { replace: true })
     } catch (err) {
       setSubmitError(err.message || 'Sign in failed.')
     } finally {
       setSubmitting(false)
     }
-  }
-
-  const fillDemoAccount = () => {
-    setIdentifier(DEMO_CREDENTIALS.email)
-    setPassword(DEMO_CREDENTIALS.password)
-    setFieldErrors({})
-    setSubmitError('')
   }
 
   return (
@@ -77,10 +75,16 @@ export function LoginPage() {
               </p>
               <h1>Welcome back</h1>
               <p>
-                Sign in to manage upcoming departures, check booking status, or plan your
-                next route.
+                Sign in with your registered email and password to manage departures,
+                saved itineraries, and bookings.
               </p>
             </div>
+
+            {statusNotice && (
+              <div className="tt-banner tt-banner--success" role="status">
+                {statusNotice}
+              </div>
+            )}
 
             {submitError && (
               <div className="tt-banner tt-banner--error" role="alert">
@@ -90,17 +94,17 @@ export function LoginPage() {
 
             <form onSubmit={handleSubmit} className="tt-auth-form" noValidate>
               <label className="tt-field">
-                <span className="tt-field__label">Email or Username</span>
+                <span className="tt-field__label">Email Address</span>
                 <input
-                  type="text"
-                  autoComplete="username"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="work.nirmalyaraja@gmail.com"
-                  className={`tt-input ${fieldErrors.identifier ? 'tt-input--error' : ''}`}
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className={`tt-input ${fieldErrors.email ? 'tt-input--error' : ''}`}
                 />
-                {fieldErrors.identifier && (
-                  <span className="tt-field__error">{fieldErrors.identifier}</span>
+                {fieldErrors.email && (
+                  <span className="tt-field__error">{fieldErrors.email}</span>
                 )}
               </label>
 
@@ -137,15 +141,6 @@ export function LoginPage() {
                 {submitting ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
-
-            <div className="tt-demo-box">
-              <span>
-                <strong>Example account:</strong> {DEMO_CREDENTIALS.email}
-              </span>
-              <button type="button" onClick={fillDemoAccount}>
-                Use example login
-              </button>
-            </div>
 
             <p className="tt-auth-switch">
               New to Trip Tales India?{' '}

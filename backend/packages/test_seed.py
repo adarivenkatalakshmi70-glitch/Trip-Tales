@@ -8,6 +8,7 @@ from rest_framework.test import APITestCase
 
 from users.models import User
 
+from .management.commands.seed_demo import PACKAGES
 from .models import Package
 
 PASSWORD = "seed-test-password-1"
@@ -22,7 +23,7 @@ class SeedDemoTests(APITestCase):
     def test_running_twice_does_not_duplicate(self):
         self.seed()
         self.seed()
-        self.assertEqual(Package.objects.count(), 6)
+        self.assertEqual(Package.objects.count(), len(PACKAGES))
         self.assertEqual(User.objects.count(), 2)
 
     def test_demo_accounts_can_log_in_with_their_roles(self):

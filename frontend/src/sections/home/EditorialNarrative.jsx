@@ -5,7 +5,7 @@ import destMeghalayaImg from '../../assets/dest-meghalaya.jpg'
 import destKashmirImg from '../../assets/dest-kashmir.jpg'
 import heroMunnarImg from '../../assets/hero-munnar-layer.jpg'
 import destKeralaImg from '../../assets/dest-kerala.jpg'
-import { useGsapContext } from '../../hooks'
+import { useGsapContext, usePreferences } from '../../hooks'
 import './EditorialNarrative.css'
 
 const MANIFESTO_LINES = [
@@ -19,6 +19,7 @@ const MANIFESTO_LINES = [
  */
 export function EditorialNarrative() {
   const sectionRef = useRef(null)
+  const { formatPrice } = usePreferences()
 
   useGsapContext((_, { gsap }) => {
     const mm = gsap.matchMedia()
@@ -105,9 +106,9 @@ export function EditorialNarrative() {
               aria-hidden="true"
               className={`tt-narrative__line ${line.italic ? 'is-accent' : ''}`}
             >
-              {line.words.map((word) => (
-                <span key={word} className="tt-narrative__word">
-                  {word}{' '}
+              {line.words.map((word, idx) => (
+                <span key={`${word}-${idx}`} className="tt-narrative__word">
+                  {word}
                 </span>
               ))}
             </span>
@@ -188,7 +189,7 @@ export function EditorialNarrative() {
                 <h4>Tea ridges above the cloud line</h4>
                 <p>
                   Stay in restored 1930s Munnar planter bungalows and walk misty shola
-                  trails with local naturalists — from ₹24,500 per guest.
+                  trails with local naturalists — from {formatPrice(22500)} per guest.
                 </p>
               </div>
               <div>

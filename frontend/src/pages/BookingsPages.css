@@ -111,9 +111,12 @@
 }
 
 .tt-booking-card__total {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-espresso);
 }
 
@@ -150,9 +153,12 @@
 .tt-stat-tile strong {
   display: block;
   margin-top: 0.45rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 1.5rem + 1vw, 2.5rem);
-  font-weight: 600;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-size: clamp(1.55rem, 1.3rem + 0.8vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--color-espresso);
 }
 
@@ -251,6 +257,9 @@
 }
 
 .tt-receipt-rows strong {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
   color: var(--color-espresso);
   text-align: right;
 }

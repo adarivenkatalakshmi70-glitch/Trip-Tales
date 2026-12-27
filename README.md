@@ -132,7 +132,7 @@ Trip-Tales/
 │
 ├── backend/
 │   ├── manage.py
-│   ├── config/
+│   ├── trip_tales/
 │   ├── users/
 │   ├── packages/
 │   ├── bookings/
@@ -143,8 +143,8 @@ Trip-Tales/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── pages/
-│   │   ├── traveler/
-│   │   ├── admin/
+│   │   ├── sections/
+│   │   ├── data/
 │   │   └── services/
 │   └── package.json
 │
@@ -153,85 +153,34 @@ Trip-Tales/
 │
 ├── docs/
 │   ├── API-Documentation.md
-│   └── Project-Documentation.md
+│   └── Booking-API.md
 │
+├── start.ps1
 ├── .gitignore
 └── README.md
 ```
 
 *Note: The folder structure will be updated as development progresses.*
 
-## ⚙️ Installation & Setup
+## ⚙️ Run the App
 
-### Prerequisites
+You need Python 3.12, Node.js and, for the normal setup, MySQL 8. In PowerShell, from the project folder:
 
-Install the following before running the project:
-
-- Python
-- Node.js and npm
-- MySQL Server
-- Git
-- Visual Studio Code (recommended)
-
-### 1. Clone the Repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd Trip-Tales
+```powershell
+.\start.ps1
 ```
 
-### 2. Backend Setup
+The script installs what is missing, creates the database tables, adds the sample data and starts both servers.
 
-```bash
-cd backend
-python -m venv venv
-```
+- Website: http://localhost:5173
+- Admin dashboard: http://localhost:5173/admin
+- Demo logins: `admin@triptales.test` and `traveler@triptales.test`. Their password is `DEMO_PASSWORD` in `backend/.env`.
 
-Activate the virtual environment:
+**To try it without MySQL**, run `.\start.ps1 -Sqlite`.
 
-**Windows:**
+**For MySQL**, first create the `trip_tales` database and a user for it, then put them in `backend/.env` (copy `backend/.env.example`). Manual steps and tests are in [backend/README.md](backend/README.md).
 
-```bash
-venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
-pip install django djangorestframework mysqlclient django-cors-headers python-dotenv
-```
-
-### 3. Database Configuration
-
-1. Open MySQL Workbench.
-2. Create a database named `trip_tales`.
-3. Configure the database credentials in your backend environment variables.
-4. Apply Django migrations.
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 4. Run Backend Server
-
-```bash
-python manage.py runserver
-```
-
-### 5. Frontend Setup
-
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-The frontend and backend will run independently during development.
-
-*Note: These are initial setup instructions. Exact dependencies and commands may be updated during implementation.*
+If PowerShell refuses to run the script, use `powershell -ExecutionPolicy Bypass -File .\start.ps1`.
 
 ## 🔐 Security Practices
 

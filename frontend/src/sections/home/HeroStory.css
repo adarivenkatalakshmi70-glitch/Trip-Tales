@@ -140,6 +140,14 @@
   margin-top: 0.25rem;
 }
 
+.tt-story-hero__search {
+  max-width: 39rem;
+  width: 100%;
+  margin-top: 0.35rem;
+  position: relative;
+  z-index: 4;
+}
+
 .tt-story-hero__ghost-btn {
   display: inline-flex;
   align-items: center;
@@ -191,9 +199,11 @@
 }
 
 .tt-story-hero__location-meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: rgba(255, 253, 248, 0.82);
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-size: 0.78rem;
+  color: rgba(255, 253, 248, 0.86);
 }
 
 .tt-story-hero__scroll {

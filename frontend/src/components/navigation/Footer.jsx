@@ -1,12 +1,18 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { useCompare, usePreferences } from '../../hooks'
 import './Footer.css'
 
 /**
  * Editorial footer for Trip Tales India (based in Kolkata, West Bengal).
  */
 export function Footer() {
+  const { pathname } = useLocation()
+  const { compareCount } = useCompare()
+  const { countryMeta, languageMeta, currencyMeta } = usePreferences()
+  const hasCompareBar = compareCount > 0 && pathname !== '/compare'
+
   return (
-    <footer className="tt-footer">
+    <footer className={`tt-footer ${hasCompareBar ? 'tt-footer--with-compare' : ''}`.trim()}>
       <div className="tt-container">
         <div className="tt-footer__top">
           <div className="tt-footer__brand-col">
@@ -57,7 +63,11 @@ export function Footer() {
             <div className="tt-footer__col">
               <p className="tt-footer__heading">Traveler Desk</p>
               <ul>
+                <li><Link to="/destinations">Destination Atlas</Link></li>
+                <li><Link to="/planner">Trip Planner (Demo)</Link></li>
+                <li><Link to="/saved">Saved Wishlist</Link></li>
                 <li><Link to="/packages">All Packages</Link></li>
+                <li><Link to="/compare">Compare Packages</Link></li>
                 <li><Link to="/book">Book a Journey</Link></li>
                 <li><Link to="/bookings">My Bookings</Link></li>
                 <li><Link to="/bookings/history">Booking History</Link></li>
@@ -70,7 +80,9 @@ export function Footer() {
 
         <div className="tt-footer__bottom">
           <span>© {new Date().getFullYear()} Trip Tales India · Kolkata, West Bengal</span>
-          <span>Story-led Indian &amp; International Journeys</span>
+          <span>
+            {countryMeta.name} · {languageMeta.name} · Display {currencyMeta.code} (Base INR)
+          </span>
         </div>
       </div>
     </footer>

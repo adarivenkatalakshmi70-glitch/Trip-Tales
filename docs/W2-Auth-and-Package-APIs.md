@@ -52,7 +52,7 @@ Automated tests cover registration, login, roles, filters, validation, adding, e
 
 ## Sample data
 
-`python manage.py seed_demo` adds six packages, one admin and one traveler. The demo password comes from `DEMO_PASSWORD` in `.env`.
+`python manage.py seed_demo` adds the 26 packages shown on the website, one admin and one traveler. The demo password comes from `DEMO_PASSWORD` in `.env`.
 
 ## Limitations and next steps
 
@@ -60,4 +60,4 @@ Automated tests cover registration, login, roles, filters, validation, adding, e
 - No limit on repeated login attempts.
 - Tokens don't expire, and there is no logout endpoint.
 - Package images and available slots are not in the API.
-- Booking endpoints (W3) and the React screens (W4, W5) are not yet connected to these APIs.
+- The website keeps package photos and itineraries in its own files, matched by package name.

@@ -181,7 +181,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/packages?destination=kerala&max_price=20000"
+            "url": "{{baseUrl}}/api/packages?destination=kerala&max_price=30000"
           },
           "event": [
             {

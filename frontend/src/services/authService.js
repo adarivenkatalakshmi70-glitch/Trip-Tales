@@ -1,46 +1,29 @@
 import {
   apiClient,
+  clearStoredAuthSession,
   extractApiErrorMessage,
-  isBackendUnavailable,
   STORAGE_KEYS,
 } from './apiClient'
 
-const DEMO_SEED_USER = {
-  id: 'usr-demo-nirmalya',
-  username: 'nirmalya_travels',
-  full_name: 'Nirmalya Raja',
-  email: 'work.nirmalyaraja@gmail.com',
-  phone: '9932218464',
-  city: 'Kolkata',
-  role: 'traveler',
-}
-
-function readLocalUsers() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.usersDb)
-    const parsed = raw ? JSON.parse(raw) : []
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed
-  } catch {
-    // ignore corrupted local storage
-  }
-  const initial = [{ ...DEMO_SEED_USER, password: 'WanderIndia@2026' }]
-  localStorage.setItem(STORAGE_KEYS.usersDb, JSON.stringify(initial))
-  return initial
-}
-
-function saveLocalUsers(users) {
-  localStorage.setItem(STORAGE_KEYS.usersDb, JSON.stringify(users))
-}
-
 function sanitizeUser(user) {
-  if (!user) return null
+  if (
+    !user ||
+    typeof user !== 'object' ||
+    user.user_id === undefined ||
+    user.user_id === null ||
+    typeof user.name !== 'string' ||
+    typeof user.email !== 'string'
+  ) {
+    return null
+  }
+
   return {
-    id: user.id ?? user.user_id ?? 'usr-traveler',
-    username: user.username || user.email?.split('@')[0] || 'traveler',
-    full_name: user.full_name || user.name || user.username || 'Traveler',
-    email: user.email || '',
+    id: user.user_id,
+    user_id: user.user_id,
+    name: user.name,
+    full_name: user.name,
+    email: user.email,
     phone: user.phone || '',
-    city: user.city || 'Kolkata',
     role: user.role || 'traveler',
   }
 }
@@ -50,7 +33,10 @@ export function getStoredSession() {
     const token = localStorage.getItem(STORAGE_KEYS.token)
     const rawUser = localStorage.getItem(STORAGE_KEYS.user)
     if (!token || !rawUser) return null
-    return { token, user: JSON.parse(rawUser) }
+    const parsedUser = JSON.parse(rawUser)
+    const user = sanitizeUser(parsedUser)
+    if (!user) return null
+    return { token, user }
   } catch {
     return null
   }
@@ -62,113 +48,79 @@ function persistSession(token, user) {
 }
 
 export function clearSession() {
-  localStorage.removeItem(STORAGE_KEYS.token)
-  localStorage.removeItem(STORAGE_KEYS.user)
-}
-
-export const DEMO_CREDENTIALS = {
-  email: DEMO_SEED_USER.email,
-  password: 'WanderIndia@2026',
+  clearStoredAuthSession()
 }
 
 /**
- * Register a traveler via W2 Django REST API (/auth/register/) with
- * automatic local preview fallback when the backend is unavailable.
+ * Register a traveler via W2 API:
+ * POST /api/auth/register { name, email, phone, password } -> { token, user }
  */
-export async function registerUser({ username, email, password, fullName, phone, city }) {
+export async function registerUser({ name, fullName, email, phone, password }) {
+  const payload = {
+    name: String(name ?? fullName ?? '').trim(),
+    email: String(email || '').trim().toLowerCase(),
+    phone: String(phone || '').trim(),
+    password,
+  }
+
   try {
-    const response = await apiClient.post('/auth/register/', {
-      username,
-      email,
-      password,
-      full_name: fullName,
-      phone,
-      city,
-      role: 'traveler',
-    })
-    const payload = response.data || {}
-    const user = sanitizeUser(payload.user || { username, email, full_name: fullName, phone, city })
-    const token = payload.access || payload.token || `api-session-${Date.now()}`
-    persistSession(token, user)
-    return { user, token, mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Registration failed.'), { cause: error })
+    const response = await apiClient.post('/api/auth/register', payload)
+    const data = response.data?.data
+    const safeUser = sanitizeUser(data?.user)
+    const token = data?.token
+
+    if (typeof token !== 'string' || !token.trim() || !safeUser) {
+      throw new Error('Registration response did not include the expected token and user profile.')
     }
 
-    const users = readLocalUsers()
-    const normalizedEmail = email.trim().toLowerCase()
-    const normalizedUsername = username.trim().toLowerCase()
-    const exists = users.some(
-      (item) =>
-        item.email.toLowerCase() === normalizedEmail ||
-        item.username.toLowerCase() === normalizedUsername,
-    )
-    if (exists) {
-      throw new Error('An account with this email or username already exists.', { cause: error })
-    }
-
-    const created = {
-      id: `usr-${Date.now()}`,
-      username: username.trim(),
-      full_name: fullName?.trim() || username.trim(),
-      email: normalizedEmail,
-      phone: phone?.trim() || '',
-      city: city?.trim() || 'Kolkata',
-      role: 'traveler',
-      password,
-    }
-    saveLocalUsers([...users, created])
-    const safeUser = sanitizeUser(created)
-    const token = `preview-token-${created.id}`
     persistSession(token, safeUser)
-    return { user: safeUser, token, mode: 'local-preview' }
+    return {
+      user: safeUser,
+      token,
+      mode: 'api',
+    }
+  } catch (error) {
+    throw new Error(extractApiErrorMessage(error, 'Registration failed. Please check your inputs.'), {
+      cause: error,
+    })
   }
 }
 
 /**
- * Authenticate a traveler via W2 Django REST API (/auth/login/) with
- * automatic local preview fallback when the backend is unavailable.
+ * Authenticate a traveler via W2 API:
+ * POST /api/auth/login { email, password } -> { token, user }
  */
-export async function loginUser({ identifier, password }) {
+export async function loginUser({ email, identifier, password }) {
+  const cleanEmail = String(email ?? identifier ?? '').trim().toLowerCase()
+
   try {
-    const response = await apiClient.post('/auth/login/', {
-      username: identifier,
-      email: identifier,
+    const response = await apiClient.post('/api/auth/login', {
+      email: cleanEmail,
       password,
     })
-    const payload = response.data || {}
-    const user = sanitizeUser(payload.user || { email: identifier, username: identifier })
-    const token = payload.access || payload.token || `api-session-${Date.now()}`
-    persistSession(token, user)
-    return { user, token, mode: 'api' }
-  } catch (error) {
-    if (!isBackendUnavailable(error)) {
-      throw new Error(extractApiErrorMessage(error, 'Invalid credentials.'), { cause: error })
+    const data = response.data?.data
+    const token = data?.token
+    const safeUser = sanitizeUser(data?.user)
+
+    if (typeof token !== 'string' || !token.trim() || !safeUser) {
+      throw new Error('Login response did not include the expected token and user profile.')
     }
 
-    const users = readLocalUsers()
-    const needle = identifier.trim().toLowerCase()
-    const matched = users.find(
-      (item) =>
-        (item.email.toLowerCase() === needle || item.username.toLowerCase() === needle) &&
-        item.password === password,
-    )
-    if (!matched) {
-      throw new Error('Invalid email/username or password.', { cause: error })
-    }
-    const safeUser = sanitizeUser(matched)
-    const token = `preview-token-${matched.id}`
     persistSession(token, safeUser)
-    return { user: safeUser, token, mode: 'local-preview' }
+    return { user: safeUser, token, mode: 'api' }
+  } catch (error) {
+    if (error?.response?.status === 401) {
+      throw new Error(
+        extractApiErrorMessage(error, 'Invalid email address or password.'),
+        { cause: error },
+      )
+    }
+    throw new Error(extractApiErrorMessage(error, 'Sign in failed. Please try again.'), {
+      cause: error,
+    })
   }
 }
 
 export async function logoutUser() {
-  try {
-    await apiClient.post('/auth/logout/')
-  } catch {
-    // Ignore network failures during client sign-out
-  }
-  clearSession()
+  clearStoredAuthSession()
 }
