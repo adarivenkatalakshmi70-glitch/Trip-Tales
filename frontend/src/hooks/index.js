@@ -1,3 +1,6 @@
 export { useSmoothScroll, useScrollControls } from './useSmoothScroll'
 export { useGsapContext } from './useGsapContext'
 export { useAuth } from './useAuth'
+export { useWishlist } from './useWishlist'
+export { usePreferences } from './usePreferences'
+export { useCompare } from './useCompare'

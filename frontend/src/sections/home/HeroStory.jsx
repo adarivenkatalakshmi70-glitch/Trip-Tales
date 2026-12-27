@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowDown, ArrowUpRight, Compass } from 'lucide-react'
 import heroUdaipurImg from '../../assets/hero-udaipur.jpg'
+import { DestinationSearchBar } from '../../components'
 import { SPRING_PRESETS } from '../../components/motion/motionPresets'
-import { useGsapContext, useScrollControls } from '../../hooks'
+import { useGsapContext, usePreferences, useScrollControls } from '../../hooks'
 import './HeroStory.css'
 
 /**
@@ -13,6 +14,7 @@ import './HeroStory.css'
 export function HeroStory() {
   const sectionRef = useRef(null)
   const { scrollTo } = useScrollControls()
+  const { formatPrice } = usePreferences()
 
   useGsapContext((_, { gsap }) => {
     const mm = gsap.matchMedia()
@@ -32,7 +34,7 @@ export function HeroStory() {
           '-=0.45',
         )
         .fromTo(
-          ['.tt-story-hero__lead', '.tt-story-hero__actions', '.tt-story-hero__bottom'],
+          ['.tt-story-hero__lead', '.tt-story-hero__actions', '.tt-story-hero__search', '.tt-story-hero__bottom'],
           { y: 18, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.75, stagger: 0.08 },
           '-=0.5',
@@ -121,6 +123,14 @@ export function HeroStory() {
               <span>Compose Your Route</span>
             </motion.button>
           </div>
+
+          <div className="tt-story-hero__search">
+            <DestinationSearchBar
+              variant="hero"
+              showRegionToggle
+              placeholder="Search Hyderabad, Kashmir, Coorg, Kolkata, Jaipur, or plan a custom spot…"
+            />
+          </div>
         </div>
 
         <div className="tt-story-hero__bottom">
@@ -129,7 +139,7 @@ export function HeroStory() {
               Udaipur, Rajasthan · Lake Pichola
             </span>
             <span className="tt-story-hero__location-meta">
-              24.5854° N, 73.6835° E · Curated stays from ₹24,500
+              24.5854° N, 73.6835° E · Curated stays from {formatPrice(21800)}
             </span>
           </div>
 

@@ -52,6 +52,62 @@
   padding: 1rem 1.85rem;
 }
 
+.tt-field__helper {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.tt-booking-policy-box {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: var(--text-xs);
+}
+
+.tt-booking-policy-box h3 {
+  font-size: 1.05rem;
+}
+
+.tt-booking-policy-box ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  color: var(--color-text-secondary);
+}
+
+.tt-booking-ack {
+  margin-top: 0.35rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-espresso);
+}
+
+.tt-booking-ack input {
+  margin-top: 0.18rem;
+  accent-color: var(--color-forest);
+}
+
+.tt-summary-demo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.tt-summary-demo-note svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
 .tt-booking-summary {
   position: sticky;
   top: 5.5rem;

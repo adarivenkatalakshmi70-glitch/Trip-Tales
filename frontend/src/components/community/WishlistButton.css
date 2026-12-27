@@ -1,0 +1,56 @@
+.tt-wish-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
+}
+
+.tt-wish-btn--pill {
+  padding: 0.62rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-cream);
+  color: var(--color-espresso);
+}
+
+.tt-wish-btn--pill:hover {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.tt-wish-btn--pill.is-saved {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-cream);
+}
+
+.tt-wish-btn--icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  background-color: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(47, 38, 32, 0.16);
+  color: var(--color-espresso);
+  box-shadow: 0 4px 12px rgba(27, 49, 38, 0.12);
+}
+
+.tt-wish-btn--icon:hover {
+  transform: scale(1.06);
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.tt-wish-btn--icon.is-saved {
+  background-color: var(--color-terracotta-deep);
+  border-color: var(--color-terracotta-deep);
+  color: var(--color-cream);
+}

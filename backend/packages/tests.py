@@ -140,7 +140,7 @@ class WriteTests(PackageTestCase):
         package = make_package()
         admin = self.login_as(User.Role.ADMIN)
         booking = Booking.objects.create(
-            user=admin, package=package, travelers_count=2, total_amount=25000
+            user=admin, package=package, travelers_count=2, total_price=25000
         )
         reply = self.client.delete(f"/api/packages/{package.id}")
         self.assertEqual(reply.status_code, 200)
